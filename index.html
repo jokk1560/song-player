@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>逐句原唱學習播放器</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#101014; --panel:#1a1a21; --panel2:#22222c; --line:#2e2e3a;
+    --text:#f2f2f5; --muted:#a7a7b5; --accent:#ff5a4e; --accent2:#ffb03a;
+    --active-bg:#3a2320; --ok:#5fd08a; --radius:14px;
+  }
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,input,textarea{font:inherit;color:inherit}
+  button{min-height:40px;border:1px solid var(--line);background:var(--panel2);
+    border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+  button:hover{border-color:#4a4a5c}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  button.on{background:var(--text);color:#141419;border-color:var(--text);font-weight:700}
+  input[type=text],textarea{background:#14141a;border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;min-height:44px}
+  input[type=text]:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
+  .wrap{max-width:1280px;margin:0 auto;padding:14px 16px 28px}
+  /* top bar */
+  .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .topbar .url{flex:1 1 320px;min-width:0}
+  .topbar .spacer{flex:0 0 auto}
+  .status{font-size:13px;color:var(--muted);width:100%}
+  .status b{color:var(--ok);font-weight:600}
+  /* main layout: video left, subtitles right */
+  .stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);
+    gap:14px;align-items:start}
+  .video-col{min-width:0}
+  .video-box{position:relative;width:100%;aspect-ratio:16/9;background:#000;
+    border-radius:var(--radius);overflow:hidden}
+  .video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video-fallback{position:absolute;inset:0;display:none;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;text-align:center;
+    padding:20px;overflow-y:auto;
+    background:radial-gradient(ellipse at center,#26262f,#121218)}
+  .video-fallback.show{display:flex}
+  .video-fallback p{margin:0;color:var(--muted);line-height:1.7;max-width:520px}
+  .video-fallback a{color:#fff;background:var(--accent);text-decoration:none;
+    font-weight:700;border-radius:999px;padding:12px 22px;min-height:44px;
+    display:inline-flex;align-items:center}
+  .now-line{margin-top:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 18px;min-height:92px}
+  .now-line .meta{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .now-line .text{font-size:clamp(22px,3.2vw,32px);line-height:1.45;font-weight:700;
+    word-break:break-word}
+  .now-line .text.empty{color:var(--muted);font-size:18px;font-weight:400}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .controls .play{min-width:118px}
+  .controls .sep{width:1px;height:28px;background:var(--line);margin:0 2px}
+  .time-read{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;
+    min-width:104px;text-align:center}
+  .hint{font-size:13px;color:var(--muted);line-height:1.7;margin-top:10px}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:6px;padding:1px 7px;font-size:12px;font-family:inherit}
+  /* subtitle column */
+  .subs-col{background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+    height:min(78vh,760px);min-height:420px}
+  .subs-head{display:flex;align-items:center;gap:8px;padding:10px 14px;
+    border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .subs-head .title{font-weight:700;margin-right:auto}
+  .subs-head button{min-height:36px;padding:5px 12px;font-size:13px}
+  .subs{overflow-y:auto;flex:1;padding:8px;scroll-behavior:smooth}
+  .line{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    border:0;background:transparent;border-radius:10px;padding:10px 10px;
+    min-height:48px;cursor:pointer}
+  .line:hover{background:var(--panel2)}
+  .line.active{background:var(--active-bg);box-shadow:inset 3px 0 0 var(--accent)}
+  .line.active .txt{color:#fff;font-weight:700;font-size:18px}
+  .line .t{flex:0 0 52px;font-variant-numeric:tabular-nums;font-size:13px;
+    color:var(--accent2);text-align:right}
+  .line .t.none{color:#5c5c6b}
+  .line .txt{flex:1;min-width:0;font-size:16px;line-height:1.5;color:#d8d8e0;
+    word-break:break-word}
+  .line .mark{flex:0 0 auto;min-height:36px;padding:4px 12px;font-size:13px;
+    border-radius:999px}
+  .line .mark.done{color:var(--ok);border-color:#2c4a38}
+  .spacer-line{height:14px}
+  .subs-empty{padding:26px 20px;color:var(--muted);line-height:1.9;font-size:15px}
+  .subs-empty b{color:var(--text)}
+  /* settings */
+  .settings{margin-top:14px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px}
+  .settings h2{font-size:17px;margin:0 0 6px}
+  .settings p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 10px}
+  .settings textarea{width:100%;min-height:180px;resize:vertical;line-height:1.7;
+    font-size:15px}
+  .settings .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .settings .row .note{font-size:13px;color:var(--muted)}
+  .danger{color:#ff8a80}
+  /* analysis (reading / grammar) */
+  .now-line .text .tok{cursor:pointer;border-radius:6px;padding:0 1px;
+    border-bottom:2px dotted #55556a}
+  .now-line .text .tok:hover{background:var(--panel2)}
+  .now-line .text .tok.particle{color:#ff7a6e;font-weight:700}
+  .now-line .text ruby rt{font-size:.42em;color:var(--accent2);font-weight:400}
+  .now-trans{margin-top:8px;color:#cfcfda;font-size:16px;line-height:1.6}
+  .now-trans:empty{display:none}
+  .tok-detail{margin-top:10px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.7;display:none}
+  .tok-detail.show{display:block}
+  .tok-detail b{font-size:18px}
+  .tok-detail .rd{color:var(--accent2)}
+  .tok-detail .pos{color:var(--muted);font-size:13px}
+  .sec-title{font-size:14px;font-weight:700;color:var(--muted);margin:14px 0 8px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#33261f;border:1px solid #4a382c;border-radius:999px;
+    padding:6px 14px;font-size:15px}
+  .chip .rd{color:var(--accent2);font-size:13px;margin-left:4px}
+  .chip .mn{color:#d8c9bd;margin-left:6px}
+  .grammar-card{background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:12px 16px;margin-bottom:10px}
+  .grammar-card .g-title{font-weight:700;font-size:16px;margin-bottom:4px}
+  .grammar-card .g-body{color:#cfcfda;line-height:1.75;font-size:15px;white-space:pre-wrap}
+  .line .txt .sub-trans{display:block;font-size:13px;color:var(--muted);
+    font-weight:400;line-height:1.45;margin-top:2px}
+  .settings textarea.pack{min-height:110px}
+  .lbl-short{display:none}
+  #speedCycleBtn{display:none}
+  .settings-url{display:none}
+  .settings .note.ok{color:var(--ok);font-weight:700;font-size:15px}
+  .file-btn{min-height:40px;display:inline-flex;align-items:center;
+    border:1px solid var(--line);background:var(--panel2);border-radius:999px;
+    padding:8px 16px;cursor:pointer;font-size:15px}
+  .storage-warn{display:none;background:#33261a;border:1px solid #6b4a26;
+    color:#ffd9a8;border-radius:var(--radius);padding:12px 16px;
+    font-size:14px;line-height:1.75;margin-bottom:12px}
+  .storage-warn.show{display:block}
+  .storage-warn b{color:#fff}
+  #storageStatus{color:var(--text);font-size:14px}
+  /* empty-state guide: how to make lyrics appear */
+  .guide{padding:22px 20px 26px}
+  .guide h3{margin:0 0 4px;font-size:20px}
+  .guide .sub{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 16px}
+  .guide ol{margin:0 0 18px;padding:0;list-style:none;counter-reset:step}
+  .guide li{counter-increment:step;display:flex;gap:12px;align-items:flex-start;
+    padding:10px 0;border-top:1px solid var(--line);line-height:1.65;font-size:16px}
+  .guide li::before{content:counter(step);flex:0 0 28px;height:28px;
+    border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
+  .guide li b{color:#fff}
+  .guide .guide-btn{width:100%;min-height:52px;font-size:17px}
+  .guide .alt{color:var(--muted);font-size:13px;line-height:1.7;margin:12px 0 0;text-align:center}
+  @media (max-width:860px){
+    /* slim first screen: thin toolbar, sticky video + one control row,
+       current line, then subtitles right below */
+    .wrap{padding:8px 10px 24px;display:flex;flex-direction:column}
+    .stage,.video-col{display:contents}
+    .topbar{order:0;flex-wrap:nowrap;margin-bottom:8px;gap:10px}
+    .storage-warn{order:0;margin-bottom:8px}
+    .topbar .url,.topbar #loadBtn{display:none}
+    .topbar .status{order:1;flex:1;min-width:0;font-size:12px;line-height:1.45;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .topbar #settingsBtn{order:2;flex:0 0 auto;min-height:38px;padding:6px 14px;
+      font-size:14px;white-space:nowrap}
+    .video-box{order:1;position:sticky;top:8px;z-index:6}
+    .controls.main{order:2;position:sticky;z-index:6;background:var(--bg);
+      top:calc(8px + (100vw - 20px)*0.5625);
+      flex-wrap:nowrap;gap:6px;margin-top:0;padding:8px 0}
+    .controls.main button{min-height:42px;padding:6px 10px;font-size:14px;
+      white-space:nowrap}
+    .controls.main .play{min-width:0;flex:1}
+    .controls .time-read,.controls .sep,.controls .speed{display:none}
+    #speedCycleBtn{display:block;flex:0 0 auto;min-width:54px}
+    .lbl-full{display:none}
+    .lbl-short{display:inline}
+    .now-line{order:3;margin-top:2px;min-height:0;padding:12px 14px}
+    .now-line .text{font-size:20px}
+    .now-line .text.empty{font-size:16px}
+    .now-trans{font-size:15px}
+    .chip{font-size:14px;padding:5px 11px}
+    .grammar-card{padding:10px 12px}
+    .grammar-card .g-body{font-size:14px}
+    .mark-controls,.hint{display:none}
+    .subs-col{order:4;height:auto;min-height:0;margin-top:10px}
+    .subs{overflow:visible;padding:6px}
+    .subs-head{padding:8px 10px;gap:6px}
+    .subs-head button{min-height:32px;padding:4px 10px;font-size:12.5px}
+    #subsCount{font-size:12px}
+    .line{padding:9px 8px;gap:8px}
+    .line .t{flex-basis:44px}
+    .line .mark{padding:4px 10px}
+    .video-fallback{padding:12px;gap:8px;justify-content:flex-start}
+    .video-fallback p{font-size:14px;line-height:1.6}
+    .settings{order:5}
+    .settings-url{display:block;margin-bottom:18px}
+    .settings-url .row{margin-top:0}
+    .settings-url input{flex:1 1 200px;min-width:0}
+    .guide{padding:18px 16px 20px}
+  }
+  @media (prefers-reduced-motion:reduce){.subs{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <input class="url" id="urlInput" type="text" inputmode="url"
+      placeholder="貼上 YouTube 連結（例：https://youtu.be/…）"
+      aria-label="YouTube 連結">
+    <button class="primary" id="loadBtn" type="button">載入影片</button>
+    <button id="settingsBtn" type="button">貼歌詞／設定</button>
+    <div class="status" id="status">貼上影片連結與歌詞後，點任一句字幕就會從那一句開始唱。</div>
+  </div>
+  <div class="storage-warn" id="storageWarn" role="alert"></div>
+
+  <div class="stage">
+    <div class="video-col">
+      <div class="video-box" id="videoBox">
+        <div id="player"></div>
+        <div class="video-fallback" id="fallback">
+          <p id="fallbackText">播放器還沒載入。按下方按鈕載入，或在 YouTube 開啟原唱。</p>
+          <a id="openYt" href="#" target="_blank" rel="noopener">▶ 在 YouTube 開啟</a>
+          <button id="retryBtn" type="button">重新載入播放器</button>
+        </div>
+      </div>
+
+      <div class="now-line" aria-live="polite">
+        <div class="meta" id="nowMeta">尚未開始</div>
+        <div class="text empty" id="nowText">播放後，目前唱到的那一句會放大顯示在這裡。</div>
+        <div class="now-trans" id="nowTrans"></div>
+        <div class="tok-detail" id="tokDetail"></div>
+        <div id="nowVocab"></div>
+        <div id="nowGrammar"></div>
+      </div>
+
+      <div class="controls main">
+        <button id="prevBtn" type="button" aria-label="上一句">⏮<span class="lbl-full"> 上一句</span></button>
+        <button class="primary play" id="playBtn" type="button">▶ <span class="lbl-full">播放原唱</span><span class="lbl-short">播放</span></button>
+        <button id="nextBtn" type="button" aria-label="下一句"><span class="lbl-full">下一句 </span>⏭</button>
+        <span class="time-read" id="timeRead">--:-- / --:--</span>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="loopBtn" type="button" aria-pressed="false">🔁 <span class="lbl-full">單句循環</span><span class="lbl-short">循環</span></button>
+        <button class="speed" data-speed="0.5" type="button">0.5×</button>
+        <button class="speed" data-speed="0.75" type="button">0.75×</button>
+        <button class="speed on" data-speed="1" type="button">1×</button>
+        <button id="speedCycleBtn" type="button" aria-label="切換播放速度">1×</button>
+      </div>
+      <div class="controls mark-controls">
+        <button id="markNextBtn" type="button">📍 把目前時間標到下一句未標記</button>
+        <button id="nudgeBack" type="button">目前句 −0.5 秒</button>
+        <button id="nudgeFwd" type="button">目前句 +0.5 秒</button>
+      </div>
+      <p class="hint">鍵盤：<kbd>←</kbd> 上一句、<kbd>→</kbd> 下一句、<kbd>空白鍵</kbd> 播放／暫停、<kbd>M</kbd> 標記下一句未標記。點任一句字幕，直接跳到那一句開始唱。</p>
+    </div>
+
+    <div class="subs-col">
+      <div class="subs-head">
+        <span class="title">字幕</span>
+        <span id="subsCount" style="color:var(--muted);font-size:13px"></span>
+        <button id="transBtn" type="button" class="on" aria-pressed="true">顯示翻譯</button>
+        <button id="autoScrollBtn" type="button" class="on" aria-pressed="true">自動捲動</button>
+      </div>
+      <div class="subs" id="subs"></div>
+    </div>
+  </div>
+
+  <section class="settings" id="settings" hidden>
+    <div class="settings-url">
+      <h2>影片連結</h2>
+      <div class="row">
+        <input id="urlInput2" type="text" inputmode="url"
+          placeholder="貼上 YouTube 連結（例：https://youtu.be/…）"
+          aria-label="YouTube 連結">
+        <button class="primary" id="loadBtn2" type="button">載入影片</button>
+      </div>
+    </div>
+    <h2>貼上歌詞／解析包</h2>
+    <p>在單字庫歌曲頁按「複製解析包」，回到這裡長按下方框框貼上，再按「套用」——
+       字幕、讀音、翻譯與文法就會出現。也可以貼 LRC 或純歌詞。
+       貼好的內容會雙重存在這台裝置裡（localStorage＋IndexedDB），下次開啟自動還原，不用重貼。</p>
+    <textarea id="pasteInput" placeholder="在這裡長按貼上，三種都可以：&#10;・單字庫複製的解析包 JSON（含讀音、翻譯、重點單字、文法）&#10;・LRC 歌詞（[01:23.45]歌詞，時間自動對齊）&#10;・純歌詞（一句一行，之後邊播邊按「標記」對時間）"></textarea>
+    <div class="row">
+      <button class="primary" id="applyBtn" type="button">套用</button>
+      <label style="display:inline-flex">
+        <input type="file" id="fileInput" accept=".lrc,.txt,.json,text/plain,application/json" hidden>
+        <span role="button" tabindex="0" id="fileBtn" class="file-btn">匯入檔案（.lrc／.json）</span>
+      </label>
+      <button id="exportBtn" type="button">匯出 .lrc</button>
+      <button class="danger" id="clearBtn" type="button">清除全部資料</button>
+      <span class="note" id="pasteNote" role="status"></span>
+    </div>
+
+    <h2 style="margin-top:22px">儲存與備份</h2>
+    <p id="storageStatus">儲存狀態確認中…</p>
+    <p>歌詞、解析與時間會同時存進這台裝置的兩處空間，打開時任一處有資料就自動還原，
+       並已向系統申請「持久儲存」避免被清除。注意：iPhone <b>主畫面圖示和 Safari 是分開的儲存空間</b>——
+       若圖示打開是空的，請在圖示裡貼一次（之後會記住），或先用 Safari 開同一個連結貼好，
+       再從 Safari「分享 → 加入主畫面」。若資料還是被系統清除，用備份檔保底：
+       匯出後存到「檔案」App，下次匯入就全部回來。</p>
+    <div class="row">
+      <button id="exportBackupBtn" type="button">匯出備份檔</button>
+      <label style="display:inline-flex">
+        <input type="file" id="backupInput" accept=".json,application/json" hidden>
+        <span role="button" tabindex="0" id="backupBtn" class="file-btn">匯入備份檔</span>
+      </label>
+      <span class="note" id="backupNote" role="status"></span>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STORE_KEY = "zhu-ju-player-v1";
+  var EXAMPLE_URL = "https://youtu.be/T8y_RsF4TSw";
+
+  var state = {
+    url: EXAMPLE_URL,
+    videoId: "",
+    lines: [],        // [{text, time|null}]  text==="" => spacer
+    speed: 1,
+    loop: false,
+    autoScroll: true,
+    showTrans: true,
+    title: "", artist: ""
+  };
+  var player = null, playerReady = false, apiReady = false, pendingVideoId = "";
+  var activeIdx = -1, playing = false, loadTimer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var urlInput=$("urlInput"), statusEl=$("status"), subsEl=$("subs"),
+      nowMeta=$("nowMeta"), nowText=$("nowText"), timeRead=$("timeRead"),
+      playBtn=$("playBtn"), fallback=$("fallback"), fallbackText=$("fallbackText"),
+      openYt=$("openYt"), settings=$("settings"), pasteInput=$("pasteInput"),
+      pasteNote=$("pasteNote"), nowTrans=$("nowTrans"),
+      tokDetail=$("tokDetail"), nowVocab=$("nowVocab"), nowGrammar=$("nowGrammar");
+
+  /* ---------- helpers ---------- */
+  function fmt(sec){
+    if(sec==null || !isFinite(sec)) return "--:--";
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec/60), s = sec%60;
+    return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  }
+  function parseVideoId(url){
+    if(!url) return "";
+    url = String(url).trim();
+    if(/^[A-Za-z0-9_-]{11}$/.test(url)) return url;
+    var m = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
+  function parseLyrics(raw){
+    var offsetMs = 0, out = [];
+    String(raw||"").split(/\r?\n/).forEach(function(row){
+      var off = row.match(/^\s*\[offset:\s*([+-]?\d+)\s*\]/i);
+      if(off){ offsetMs = parseInt(off[1],10)||0; return; }
+      var stamps = [], rest = row, m;
+      var re = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+      while((m = re.exec(row)) !== null){
+        var frac = m[3] ? parseFloat("0."+m[3]) : 0;
+        stamps.push(parseInt(m[1],10)*60 + parseInt(m[2],10) + frac);
+      }
+      rest = row.replace(/\[[^\]]*\]/g,"").trim();
+      if(stamps.length){
+        if(!rest) return;
+        stamps.forEach(function(t){ out.push({text:rest, time:Math.max(0,t+offsetMs/1000)}); });
+      } else if(rest){
+        out.push({text:rest, time:null});
+      } else {
+        out.push({text:"", time:null}); // blank line = section spacer
+      }
+    });
+    while(out.length && out[0].text==="") out.shift();
+    while(out.length && out[out.length-1].text==="") out.pop();
+    var timed = out.filter(function(l){return l.time!=null;});
+    if(timed.length === out.filter(function(l){return l.text;}).length && timed.length>1){
+      out.sort(function(a,b){ return (a.time==null?1e9:a.time)-(b.time==null?1e9:b.time); });
+    }
+    return out;
+  }
+  function linesToLrc(){
+    return state.lines.filter(function(l){return l.text;}).map(function(l){
+      if(l.time==null) return l.text;
+      var t=l.time, m=Math.floor(t/60), s=t-m*60;
+      var ss=(s<10?"0":"")+s.toFixed(2);
+      return "["+(m<10?"0":"")+m+":"+ss+"]"+l.text;
+    }).join("\n");
+  }
+  /* ---------- persistence: localStorage + IndexedDB, either restores ----------
+     iOS home-screen apps get a storage container separate from Safari, and
+     script-writable storage can be evicted; writing both stores plus
+     navigator.storage.persist() makes "open and it's just there" reliable.
+     A backup file (below) is the last-resort path. */
+  var storageInfo={lsOk:null,idbOk:null,persisted:null,lastSavedAt:null};
+  function snapshot(){
+    return {v:2, savedAt:Date.now(), url:state.url, lines:state.lines,
+      speed:state.speed, loop:state.loop, autoScroll:state.autoScroll,
+      showTrans:state.showTrans, title:state.title, artist:state.artist};
+  }
+  function applySavedData(d){
+    if(!d) return false;
+    if(d.url) state.url = d.url;
+    if(Array.isArray(d.lines)) state.lines = d.lines;
+    if(d.speed) state.speed = d.speed;
+    state.loop = !!d.loop;
+    state.autoScroll = d.autoScroll !== false;
+    state.showTrans = d.showTrans !== false;
+    state.title = d.title||""; state.artist = d.artist||"";
+    return true;
+  }
+  function isStandalone(){
+    try{ return !!window.navigator.standalone ||
+      window.matchMedia("(display-mode: standalone)").matches; }
+    catch(e){ return false; }
+  }
+  function showStorageWarn(html){
+    var w=$("storageWarn"); w.innerHTML=html; w.classList.add("show");
+  }
+  function hideStorageWarn(){ $("storageWarn").classList.remove("show"); }
+  var STORAGE_ADVICE="請改用 <b>Safari</b> 開同一個連結貼一次，再從 Safari「分享 → 加入主畫面」；"+
+    "或到「貼歌詞／設定」最下方匯出備份檔存到「檔案」App，之後匯入即可還原。";
+  function updateStorageStatus(){
+    var el=$("storageStatus"); if(!el) return;
+    function mark(ok,label){
+      var saved=!!(storageInfo.lastSavedAt||textCount());
+      return label+" "+(ok===true?(saved?"✓ 已儲存":"✓ 可用")
+        :ok===false?"✗ 被擋":"確認中…");
+    }
+    var parts=[mark(storageInfo.lsOk,"localStorage"),
+               mark(storageInfo.idbOk,"IndexedDB")];
+    if(storageInfo.persisted===true) parts.push("持久儲存已啟用");
+    else if(storageInfo.persisted===false)
+      parts.push("持久儲存未啟用（久未開啟可能被系統清除，建議匯出備份檔）");
+    if(storageInfo.lastSavedAt){
+      var d=new Date(storageInfo.lastSavedAt);
+      parts.push("上次儲存 "+d.toLocaleTimeString("zh-TW",{hour12:false}));
+    }
+    el.textContent="儲存狀態："+parts.join("・");
+  }
+  /* IndexedDB tiny wrapper */
+  var DB_NAME="zhu-ju-player-db", DB_STORE="kv";
+  function idbOpen(cb){
+    try{
+      var req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=function(){ req.result.createObjectStore(DB_STORE); };
+      req.onsuccess=function(){ cb(null,req.result); };
+      req.onerror=function(){ cb(req.error||new Error("idb open")); };
+      req.onblocked=function(){ cb(new Error("idb blocked")); };
+    }catch(e){ cb(e); }
+  }
+  function idbOp(mode,fn,cb){
+    idbOpen(function(err,db){
+      if(err){ cb(err); return; }
+      try{
+        var tx=db.transaction(DB_STORE,mode);
+        var req=fn(tx.objectStore(DB_STORE));
+        tx.oncomplete=function(){ db.close(); cb(null,req&&req.result); };
+        tx.onerror=function(){ db.close(); cb(tx.error||new Error("idb tx")); };
+        tx.onabort=function(){ db.close(); cb(tx.error||new Error("idb abort")); };
+      }catch(e){ try{db.close();}catch(_){} cb(e); }
+    });
+  }
+  function idbSet(data,cb){
+    idbOp("readwrite",function(s){ return s.put(data,STORE_KEY); },cb||function(){});
+  }
+  function idbGet(cb){
+    idbOp("readonly",function(s){ return s.get(STORE_KEY); },cb);
+  }
+  function idbDel(cb){
+    idbOp("readwrite",function(s){ return s.delete(STORE_KEY); },cb||function(){});
+  }
+  function requestPersist(){
+    try{
+      if(!(navigator.storage && navigator.storage.persist)) return;
+      navigator.storage.persisted().then(function(p){
+        storageInfo.persisted=p; updateStorageStatus();
+        if(!p) return navigator.storage.persist().then(function(granted){
+          storageInfo.persisted=granted; updateStorageStatus();
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function save(){
+    var data=snapshot();
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      if(storageInfo.lsOk!==true){ storageInfo.lsOk=true; hideStorageWarn(); }
+    }catch(e){
+      storageInfo.lsOk=false;
+      showStorageWarn("<b>儲存失敗：</b>這個環境不允許存資料（可能是 App 內建瀏覽器或私密瀏覽），"+
+        "貼好的歌詞關掉就會消失。"+STORAGE_ADVICE);
+    }
+    idbSet(data,function(err){
+      storageInfo.idbOk=!err;
+      if(err && storageInfo.lsOk===false){
+        showStorageWarn("<b>兩處儲存都被擋下，</b>歌詞無法留住。"+STORAGE_ADVICE);
+      }
+      updateStorageStatus();
+    });
+    storageInfo.lastSavedAt=data.savedAt;
+    updateStorageStatus();
+    if(storageInfo.persisted===null) requestPersist();
+  }
+  function restore(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      storageInfo.lsOk=true;
+      if(!raw) return 0;
+      var d = JSON.parse(raw);
+      applySavedData(d);
+      return d.savedAt||1;
+    }catch(e){
+      storageInfo.lsOk=false;
+      showStorageWarn("<b>讀不到儲存空間：</b>這個環境可能擋了儲存（App 內建瀏覽器或私密瀏覽），"+
+        "所以每次打開都要重貼。"+STORAGE_ADVICE);
+      return 0;
+    }
+  }
+  function setStatus(html){ statusEl.innerHTML = html; }
+  function setPlayLabel(isPlaying){
+    playBtn.innerHTML = isPlaying
+      ? '⏸ <span class="lbl-full">暫停</span><span class="lbl-short">暫停</span>'
+      : '▶ <span class="lbl-full">播放原唱</span><span class="lbl-short">播放</span>';
+  }
+  function openSettings(focusPaste){
+    settings.hidden=false;
+    if(focusPaste){
+      pasteInput.focus({preventScroll:false});
+    }else{
+      settings.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }
+  function noteOk(msg){ pasteNote.textContent=msg; pasteNote.classList.add("ok"); }
+  function noteErr(msg){ pasteNote.textContent=msg; pasteNote.classList.remove("ok"); }
+  function afterApply(){
+    /* on phones, close settings and jump back to video + subtitles */
+    if(window.matchMedia("(max-width:860px)").matches){
+      settings.hidden=true;
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  /* ---------- subtitle list ---------- */
+  function timedCount(){ return state.lines.filter(function(l){return l.text && l.time!=null;}).length; }
+  function textCount(){ return state.lines.filter(function(l){return l.text;}).length; }
+
+  function renderSubs(){
+    subsEl.innerHTML = "";
+    $("subsCount").textContent = textCount()
+      ? textCount()+" 句・已標時間 "+timedCount()+" 句" : "";
+    if(!textCount()){
+      var d=document.createElement("div"); d.className="guide";
+      d.innerHTML =
+        "<h3>還沒有歌詞，三步讓字幕出現</h3>"+
+        '<p class="sub">歌詞不會自己跑出來，要先把解析包貼進來一次，之後打開就自動還原。</p>'+
+        "<ol>"+
+        "<li><span>到<b>單字庫</b>打開這首歌，按「<b>複製解析包</b>」</span></li>"+
+        "<li><span>回到這裡，按下方按鈕（或右上角「貼歌詞／設定」）</span></li>"+
+        "<li><span>在框框裡<b>長按貼上</b>，再按「<b>套用</b>」</span></li>"+
+        "</ol>";
+      var gb=document.createElement("button");
+      gb.type="button"; gb.className="primary guide-btn";
+      gb.textContent="貼上歌詞／解析包";
+      gb.addEventListener("click", function(){ openSettings(true); });
+      d.appendChild(gb);
+      var alt=document.createElement("p"); alt.className="alt";
+      alt.textContent="也可以貼 LRC 歌詞或純歌詞（一句一行），貼上框會自動辨識。";
+      d.appendChild(alt);
+      var alt2=document.createElement("p"); alt2.className="alt";
+      alt2.textContent=isStandalone()
+        ? "之前在 Safari 貼過、這裡卻是空的？主畫面圖示和 Safari 是分開的儲存空間，在這裡貼一次就會記住。若還是每次消失，到「貼歌詞／設定」最下方匯入備份檔。"
+        : "之前貼過卻不見了？可能是系統清除了瀏覽器資料。到「貼歌詞／設定」最下方匯入備份檔，或再貼一次——新版會雙重儲存，比較不會消失。";
+      d.appendChild(alt2);
+      subsEl.appendChild(d);
+      updateNow(); return;
+    }
+    state.lines.forEach(function(line, i){
+      if(!line.text){
+        var sp=document.createElement("div"); sp.className="spacer-line";
+        subsEl.appendChild(sp); return;
+      }
+      var row=document.createElement("div");
+      row.className="line"+(i===activeIdx?" active":"");
+      row.dataset.idx=i; row.setAttribute("role","button"); row.tabIndex=0;
+      row.title = line.time!=null ? "從這句開始唱" : "這句還沒標時間，播放時按「標記」";
+      var t=document.createElement("span");
+      t.className="t"+(line.time==null?" none":"");
+      t.textContent = line.time==null ? "--:--" : fmt(line.time);
+      var txt=document.createElement("span"); txt.className="txt"; txt.textContent=line.text;
+      if(state.showTrans && line.translation){
+        var st=document.createElement("span"); st.className="sub-trans";
+        st.textContent=line.translation; txt.appendChild(st);
+      }
+      var mark=document.createElement("button"); mark.type="button";
+      mark.className="mark"+(line.time!=null?" done":"");
+      mark.textContent = line.time!=null ? "重標" : "標記";
+      mark.title="把目前播放時間標到這一句";
+      mark.addEventListener("click", function(ev){ ev.stopPropagation(); markLine(i); });
+      row.appendChild(t); row.appendChild(txt); row.appendChild(mark);
+      row.addEventListener("click", function(){ jumpToLine(i, true); });
+      row.addEventListener("keydown", function(ev){
+        if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); jumpToLine(i,true); }
+      });
+      subsEl.appendChild(row);
+    });
+    updateNow();
+  }
+  function rowEl(i){ return subsEl.querySelector('.line[data-idx="'+i+'"]'); }
+  function setActive(i, scroll){
+    if(i===activeIdx){ updateNow(); return; }
+    var prev=rowEl(activeIdx); if(prev) prev.classList.remove("active");
+    activeIdx=i;
+    var cur=rowEl(i);
+    if(cur){
+      cur.classList.add("active");
+      if(scroll && state.autoScroll){
+        if(subsEl.scrollHeight > subsEl.clientHeight + 4){
+          subsEl.scrollTo({top: cur.offsetTop - subsEl.clientHeight/2 + cur.clientHeight/2,
+            behavior:"smooth"});
+        }else{
+          /* mobile: subtitles flow with the page; keep the active line
+             below the sticky video + control bar */
+          var stickyH = $("videoBox").offsetHeight +
+            document.querySelector(".controls.main").offsetHeight + 24;
+          var rect = cur.getBoundingClientRect();
+          if(rect.top < stickyH + 30 || rect.top > window.innerHeight - 130){
+            window.scrollTo({top: window.scrollY + rect.top - stickyH - 70,
+              behavior:"smooth"});
+          }
+        }
+      }
+    }
+    updateNow();
+  }
+  function isParticle(tok){
+    return /助詞|particle/i.test(String(tok.pos||"")) || !!tok.note && /助詞/.test(String(tok.note));
+  }
+  function renderTokens(line){
+    nowText.innerHTML=""; nowText.classList.remove("empty");
+    line.tokens.forEach(function(tok){
+      var sp=document.createElement("span");
+      sp.className="tok"+(isParticle(tok)?" particle":"");
+      var surface=String(tok.surface||"");
+      var reading=String(tok.reading||"");
+      if(reading && reading!==surface && /[\u4e00-\u9fff\u3400-\u4dbf]/.test(surface)){
+        var ruby=document.createElement("ruby");
+        ruby.appendChild(document.createTextNode(surface));
+        var rt=document.createElement("rt"); rt.textContent=reading;
+        ruby.appendChild(rt); sp.appendChild(ruby);
+      }else{
+        sp.textContent=surface;
+      }
+      sp.title="點看讀音與意思";
+      sp.addEventListener("click", function(){
+        tokDetail.innerHTML="";
+        var b=document.createElement("b"); b.textContent=surface;
+        tokDetail.appendChild(b);
+        if(reading){ var rd=document.createElement("span"); rd.className="rd";
+          rd.textContent="（"+reading+"）"; tokDetail.appendChild(rd); }
+        if(tok.pos){ var ps=document.createElement("span"); ps.className="pos";
+          ps.textContent=" "+tok.pos; tokDetail.appendChild(ps); }
+        var parts=[];
+        if(tok.meaning) parts.push(tok.meaning);
+        if(tok.note) parts.push(tok.note);
+        if(parts.length){ tokDetail.appendChild(document.createElement("br"));
+          tokDetail.appendChild(document.createTextNode(parts.join("・"))); }
+        tokDetail.classList.add("show");
+      });
+      nowText.appendChild(sp);
+    });
+  }
+  function updateNow(){
+    var line = state.lines[activeIdx];
+    tokDetail.classList.remove("show"); tokDetail.innerHTML="";
+    nowTrans.textContent=""; nowVocab.innerHTML=""; nowGrammar.innerHTML="";
+    if(line && line.text){
+      var n = state.lines.slice(0,activeIdx+1).filter(function(l){return l.text;}).length;
+      nowMeta.textContent = "第 "+n+" / "+textCount()+" 句"+
+        (line.time!=null ? "・"+fmt(line.time) : "・尚未標時間");
+      if(Array.isArray(line.tokens) && line.tokens.length) renderTokens(line);
+      else{ nowText.textContent = line.text; nowText.classList.remove("empty"); }
+      if(line.translation) nowTrans.textContent = line.translation;
+      if(Array.isArray(line.keyVocab) && line.keyVocab.length){
+        var vt=document.createElement("div"); vt.className="sec-title";
+        vt.textContent="重點單字"; nowVocab.appendChild(vt);
+        var chips=document.createElement("div"); chips.className="chips";
+        line.keyVocab.forEach(function(v){
+          var c=document.createElement("span"); c.className="chip";
+          var w=document.createElement("b"); w.textContent=v.word||""; c.appendChild(w);
+          if(v.reading){ var r=document.createElement("span"); r.className="rd";
+            r.textContent=v.reading; c.appendChild(r); }
+          if(v.meaning){ var m=document.createElement("span"); m.className="mn";
+            m.textContent=v.meaning; c.appendChild(m); }
+          chips.appendChild(c);
+        });
+        nowVocab.appendChild(chips);
+      }
+      if(Array.isArray(line.grammar) && line.grammar.length){
+        var gt=document.createElement("div"); gt.className="sec-title";
+        gt.textContent="文法重點"; nowGrammar.appendChild(gt);
+        line.grammar.forEach(function(g){
+          var card=document.createElement("div"); card.className="grammar-card";
+          var t=document.createElement("div"); t.className="g-title";
+          t.textContent=g.title||""; card.appendChild(t);
+          var bd=document.createElement("div"); bd.className="g-body";
+          bd.textContent=g.explanation||""; card.appendChild(bd);
+          nowGrammar.appendChild(card);
+        });
+      }
+    }else{
+      nowMeta.textContent = textCount() ? "點任一句字幕開始" : "尚未開始";
+      nowText.textContent = textCount()
+        ? "播放後，目前唱到的那一句會放大顯示在這裡。"
+        : "歌詞還沒貼進來——照下方字幕區的三步貼上解析包，字幕就會出現。";
+      nowText.classList.add("empty");
+    }
+  }
+
+  /* ---------- player ---------- */
+  function showFallback(msg){
+    if(msg) fallbackText.textContent = msg;
+    openYt.href = state.videoId
+      ? "https://www.youtube.com/watch?v="+state.videoId : "#";
+    fallback.classList.add("show");
+  }
+  function hideFallback(){ fallback.classList.remove("show"); }
+
+  /* Embed compatibility: some domains (e.g. muse.ai share pages, in-app
+     browsers) get 101/150 from YouTube even for videos that embed fine on
+     localhost. Try both embed hosts in order, with an explicit origin and
+     referrerpolicy, before giving up. */
+  var EMBED_HOSTS=["https://www.youtube-nocookie.com","https://www.youtube.com"];
+  var embedGen=0, apiLoading=false;
+  function pageOrigin(){
+    try{
+      var o=window.location.origin;
+      return (o && /^https?:\/\//.test(o)) ? o : "";
+    }catch(e){ return ""; }
+  }
+  function domainLabel(){
+    try{ return window.location.hostname || "這個網域"; }
+    catch(e){ return "這個網域"; }
+  }
+  function embedSrc(host, videoId){
+    var params=["enablejsapi=1","playsinline=1","rel=0","modestbranding=1"];
+    var o=pageOrigin();
+    if(o) params.push("origin="+encodeURIComponent(o));
+    return host+"/embed/"+encodeURIComponent(videoId)+"?"+params.join("&");
+  }
+  /* oEmbed tells us whether the video allows embedding at all:
+     ok => embeddable, so the current domain is the problem;
+     401/403 => embedding disabled by the owner; anything else => unknown. */
+  function checkEmbeddable(videoId, cb){
+    if(!window.fetch){ cb(null); return; }
+    var done=false;
+    var timer=setTimeout(function(){ if(!done){ done=true; cb(null); } },4000);
+    function finish(v){ if(!done){ done=true; clearTimeout(timer); cb(v); } }
+    try{
+      fetch("https://www.youtube.com/oembed?url="+
+        encodeURIComponent("https://www.youtube.com/watch?v="+videoId)+
+        "&format=json",{referrerPolicy:"strict-origin-when-cross-origin"})
+      .then(function(r){
+        if(r.ok) finish(true);
+        else if(r.status===401||r.status===403) finish(false);
+        else finish(null);
+      })
+      .catch(function(){ finish(null); });
+    }catch(e){ finish(null); }
+  }
+  function finalEmbedFailure(videoId, code, gen){
+    if(gen!==embedGen) return;
+    playerReady=false; playing=false;
+    setPlayLabel(false);
+    if(code===100){
+      var nf="找不到這支影片（可能已刪除或設為私人）。確認連結正確，或換一支影片。";
+      showFallback(nf); setStatus(nf); return;
+    }
+    if(code===101||code===150){
+      var checking="兩個嵌入主機（youtube-nocookie.com、youtube.com）都被 YouTube 擋下，"+
+        "正在確認是影片禁止嵌入，還是目前網域（"+domainLabel()+"）被擋…";
+      showFallback(checking); setStatus(checking);
+      checkEmbeddable(videoId, function(embeddable){
+        if(gen!==embedGen || playerReady) return;
+        var why;
+        if(embeddable===true){
+          why="這支影片本身可以嵌入，但 YouTube 擋下了目前網域（"+domainLabel()+
+            "）的嵌入播放——不是換影片的問題。請改用 localhost 版（Mac 上用 "+
+            "python3 -m http.server 開 player.html），或換到其他網域開啟；"+
+            "也可以先按下方在 YouTube 開啟原唱。";
+        }else if(embeddable===false){
+          why="這支影片禁止嵌入播放（YouTube 回報不可嵌入）。"+
+            "換一支可嵌入的官方影片（例如官方音源版），或按下方在 YouTube 開啟原唱。";
+        }else{
+          why="兩個嵌入主機都被 YouTube 擋下。可能是目前網域（"+domainLabel()+
+            "）被擋，也可能是影片禁止嵌入——先不要急著換影片：同一支在 localhost "+
+            "能播的話就是網域問題，改用 localhost 版或換網域開啟；"+
+            "也可以先按下方在 YouTube 開啟原唱。";
+        }
+        showFallback(why); setStatus(why);
+      });
+      return;
+    }
+    var generic="兩個嵌入主機都沒有回應。可能是目前網域（"+domainLabel()+
+      "）被 YouTube 擋，或網路不穩——先不要急著換影片，改用 localhost 版或換網域開啟再試；"+
+      "也可以先按下方在 YouTube 開啟原唱。";
+    showFallback(generic); setStatus(generic);
+  }
+  function tryEmbedHost(videoId, hostIdx, gen){
+    if(gen!==embedGen) return;
+    playerReady=false; playing=false;
+    setPlayLabel(false);
+    showFallback(hostIdx===0
+      ? "播放器載入中…（嘗試 youtube-nocookie.com）"
+      : "第一個嵌入主機被擋，改試 youtube.com…");
+    var played=false;
+    clearTimeout(loadTimer);
+    loadTimer=setTimeout(function(){
+      if(gen!==embedGen || playerReady) return;
+      if(hostIdx+1<EMBED_HOSTS.length) tryEmbedHost(videoId,hostIdx+1,gen);
+      else finalEmbedFailure(videoId,0,gen);
+    },7000);
+    var box=$("videoBox");
+    if(player && player.destroy){ try{ player.destroy(); }catch(e){} }
+    player=null;
+    box.querySelectorAll("iframe,#player").forEach(function(f){ f.remove(); });
+    var iframe=document.createElement("iframe");
+    iframe.id="player";
+    iframe.title="YouTube 原唱影片";
+    iframe.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+    iframe.setAttribute("allow",
+      "accelerometer; autoplay; clipboard-write; encrypted-media; "+
+      "gyroscope; picture-in-picture; web-share");
+    iframe.setAttribute("allowfullscreen","");
+    iframe.src=embedSrc(EMBED_HOSTS[hostIdx],videoId);
+    box.insertBefore(iframe, fallback);
+    player=new YT.Player("player",{
+      events:{
+        onReady:function(){
+          if(gen!==embedGen) return;
+          playerReady=true; clearTimeout(loadTimer); hideFallback();
+          try{ player.setPlaybackRate(state.speed); }catch(e){}
+          setStatus("<b>播放器就緒。</b>點任一句字幕，就從那一句開始唱。");
+        },
+        onStateChange:function(e){
+          if(gen!==embedGen) return;
+          playing=(e.data===YT.PlayerState.PLAYING);
+          if(playing){ played=true; hideFallback(); }
+          setPlayLabel(playing);
+        },
+        onError:function(e){
+          if(gen!==embedGen) return;
+          clearTimeout(loadTimer);
+          var code=e.data;
+          /* 101/150 before playback starts: try the next host first. */
+          if(!played && (code===101||code===150) &&
+             hostIdx+1<EMBED_HOSTS.length){
+            tryEmbedHost(videoId,hostIdx+1,gen);
+            return;
+          }
+          finalEmbedFailure(videoId,code,gen);
+        }
+      }
+    });
+  }
+  function createPlayer(videoId){
+    pendingVideoId=videoId;
+    if(!apiReady){
+      showFallback("播放器程式載入中…");
+      loadApi(); // onYouTubeIframeAPIReady will call back
+      return;
+    }
+    embedGen++;
+    tryEmbedHost(videoId,0,embedGen);
+  }
+  window.onYouTubeIframeAPIReady=function(){
+    apiReady=true; apiLoading=false;
+    if(pendingVideoId) createPlayer(pendingVideoId);
+  };
+  function loadApi(){
+    if(apiReady||apiLoading) return;
+    apiLoading=true;
+    var s=document.createElement("script");
+    s.src="https://www.youtube.com/iframe_api";
+    s.onerror=function(){
+      apiLoading=false;
+      showFallback("連不上 YouTube 播放器程式。確認網路後按「重新載入播放器」，或在 YouTube 開啟原唱。");
+    };
+    document.head.appendChild(s);
+  }
+  loadApi();
+
+  function curTime(){
+    return (playerReady && player && player.getCurrentTime) ? player.getCurrentTime() : null;
+  }
+  function seek(sec){
+    if(playerReady && player){ player.seekTo(Math.max(0,sec), true); player.playVideo(); }
+    else showFallback("播放器還沒載入（可能目前網域被 YouTube 擋）。改用 localhost 版或換網域開啟就能點句跳唱，或先在 YouTube 開啟原唱。");
+  }
+  function jumpToLine(i, play){
+    var line=state.lines[i]; if(!line || !line.text) return;
+    setActive(i, true);
+    if(line.time!=null){ if(play) seek(line.time); }
+    else setStatus("第 "+(i+1)+" 句還沒標時間：播放原唱，唱到這句時按它旁邊的「標記」。");
+  }
+  function step(dir){
+    var idxs=state.lines.map(function(l,i){return l.text?i:-1;}).filter(function(i){return i>=0;});
+    if(!idxs.length) return;
+    var pos=idxs.indexOf(activeIdx);
+    var next = pos<0 ? idxs[dir>0?0:idxs.length-1]
+                     : idxs[Math.min(idxs.length-1, Math.max(0,pos+dir))];
+    jumpToLine(next, true);
+  }
+  function markLine(i){
+    var t=curTime();
+    if(t==null){ setStatus("播放器還沒載入，無法標記時間。改用 localhost 版或換網域開啟後，邊播邊標。"); return; }
+    state.lines[i].time=Math.round(t*100)/100;
+    save(); renderSubs(); setActive(i,false);
+    setStatus("<b>已標記</b>「"+esc(state.lines[i].text)+"」在 "+fmt(t)+"，點這一句就能跳回來唱。");
+  }
+  function markNext(){
+    var t=curTime();
+    if(t==null){ setStatus("播放器還沒載入，無法標記時間。改用 localhost 版或換網域開啟後，邊播邊標。"); return; }
+    for(var i=0;i<state.lines.length;i++){
+      if(state.lines[i].text && state.lines[i].time==null){ markLine(i); return; }
+    }
+    setStatus("每一句都標好時間了。點任一句就能跳到那一句開始唱。");
+  }
+
+  /* sync loop: highlight + loop + clock */
+  setInterval(function(){
+    var t=curTime(); if(t==null) return;
+    var dur=(player.getDuration&&player.getDuration())||0;
+    timeRead.textContent=fmt(t)+" / "+fmt(dur);
+    var idx=-1;
+    for(var i=0;i<state.lines.length;i++){
+      var l=state.lines[i];
+      if(l.text && l.time!=null && l.time<=t+0.05) idx=i;
+    }
+    if(state.loop && activeIdx>=0 && state.lines[activeIdx] &&
+       state.lines[activeIdx].time!=null && idx>activeIdx){
+      player.seekTo(state.lines[activeIdx].time,true); return;
+    }
+    if(idx>=0 && idx!==activeIdx) setActive(idx,true);
+  },200);
+
+  /* ---------- controls ---------- */
+  function loadFromInput(){
+    var id=parseVideoId(urlInput.value);
+    if(!id){ setStatus("看不懂這個連結，請貼 YouTube 影片連結（youtube.com/watch?v=… 或 youtu.be/…）。"); return; }
+    state.url=urlInput.value.trim(); state.videoId=id; save();
+    activeIdx=-1; renderSubs();
+    setStatus("載入影片中…");
+    createPlayer(id); // fresh iframe each time so host fallback runs per video
+  }
+  $("loadBtn").addEventListener("click", loadFromInput);
+  urlInput.addEventListener("keydown", function(e){ if(e.key==="Enter") loadFromInput(); });
+  $("retryBtn").addEventListener("click", loadFromInput);
+
+  playBtn.addEventListener("click", function(){
+    if(!playerReady){ loadFromInput(); return; }
+    if(playing) player.pauseVideo(); else player.playVideo();
+  });
+  $("prevBtn").addEventListener("click", function(){ step(-1); });
+  $("nextBtn").addEventListener("click", function(){ step(1); });
+  $("markNextBtn").addEventListener("click", markNext);
+  function nudge(d){
+    var l=state.lines[activeIdx];
+    if(!l||l.time==null){ setStatus("先點一句已標時間的字幕，再微調它的開始時間。"); return; }
+    l.time=Math.max(0,Math.round((l.time+d)*100)/100); save(); renderSubs();
+  }
+  $("nudgeBack").addEventListener("click", function(){ nudge(-0.5); });
+  $("nudgeFwd").addEventListener("click", function(){ nudge(0.5); });
+
+  var loopBtn=$("loopBtn");
+  function syncLoop(){ loopBtn.classList.toggle("on",state.loop);
+    loopBtn.setAttribute("aria-pressed",state.loop); }
+  loopBtn.addEventListener("click", function(){
+    state.loop=!state.loop; syncLoop(); save();
+    setStatus(state.loop?"單句循環開：這一句唱完會自動跳回句首重播。":"單句循環關。");
+  });
+  function syncSpeed(){
+    document.querySelectorAll(".speed").forEach(function(x){
+      x.classList.toggle("on", parseFloat(x.dataset.speed)===state.speed); });
+    $("speedCycleBtn").textContent = state.speed+"×";
+    $("speedCycleBtn").classList.toggle("on", state.speed!==1);
+  }
+  function setSpeed(v){
+    state.speed=v; save(); syncSpeed();
+    if(playerReady&&player) player.setPlaybackRate(state.speed);
+  }
+  document.querySelectorAll(".speed").forEach(function(b){
+    b.addEventListener("click", function(){ setSpeed(parseFloat(b.dataset.speed)); });
+  });
+  $("speedCycleBtn").addEventListener("click", function(){
+    var steps=[0.5,0.75,1], i=steps.indexOf(state.speed);
+    setSpeed(steps[(i+1)%steps.length]);
+    setStatus("播放速度 "+state.speed+"×。");
+  });
+  var autoBtn=$("autoScrollBtn");
+  function syncAuto(){ autoBtn.classList.toggle("on",state.autoScroll);
+    autoBtn.setAttribute("aria-pressed",state.autoScroll); }
+  autoBtn.addEventListener("click", function(){
+    state.autoScroll=!state.autoScroll; syncAuto(); save(); });
+
+  document.addEventListener("keydown", function(e){
+    var tag=(e.target.tagName||"").toLowerCase();
+    if(tag==="input"||tag==="textarea"||e.target.isContentEditable) return;
+    if(e.key==="ArrowLeft"){ e.preventDefault(); step(-1); }
+    else if(e.key==="ArrowRight"){ e.preventDefault(); step(1); }
+    else if(e.key===" "){ e.preventDefault(); playBtn.click(); }
+    else if(e.key==="m"||e.key==="M"){ markNext(); }
+  });
+
+  var transBtn=$("transBtn");
+  function syncTrans(){ transBtn.classList.toggle("on",state.showTrans);
+    transBtn.setAttribute("aria-pressed",state.showTrans); }
+  transBtn.addEventListener("click", function(){
+    state.showTrans=!state.showTrans; syncTrans(); save(); renderSubs(); });
+
+  /* ---------- analysis pack ---------- */
+  function applyPack(raw){
+    var pack;
+    try{ pack=JSON.parse(raw); }catch(e){
+      noteErr("解析包格式不正確（不是有效的 JSON），請重新複製貼上。"); return false; }
+    if(!pack || !Array.isArray(pack.lines) || !pack.lines.length){
+      noteErr("解析包裡沒有 lines，請確認複製完整。"); return false; }
+    if(pack.type==="zhu-ju-player-backup") return restoreBackup(pack);
+    var oldTimes=state.lines.filter(function(l){return l.text;})
+      .map(function(l){return l.time;});
+    state.lines=pack.lines.map(function(l,i){
+      var t=(typeof l.startSec==="number" && isFinite(l.startSec)) ? l.startSec
+            : (typeof l.time==="number" ? l.time
+            : (oldTimes[i]!=null ? oldTimes[i] : null));
+      return { text:String(l.text||""), time:t,
+        translation:l.translation||"",
+        tokens:Array.isArray(l.tokens)?l.tokens:[],
+        keyVocab:Array.isArray(l.keyVocab)?l.keyVocab:[],
+        grammar:Array.isArray(l.grammar)?l.grammar:[] };
+    }).filter(function(l){return l.text;});
+    state.title=pack.title||""; state.artist=pack.artist||"";
+    activeIdx=-1;
+    var vid=pack.youtubeId||parseVideoId(pack.youtubeUrl||pack.url||"");
+    if(vid){ state.videoId=vid; state.url="https://youtu.be/"+vid;
+      urlInput.value=state.url; $("urlInput2").value=state.url; }
+    save(); renderSubs();
+    var withTime=timedCount();
+    if(vid) loadFromInput();
+    noteOk("已套用解析包："+textCount()+" 句（已標時間 "+withTime+" 句）。");
+    setStatus("<b>已套用 "+textCount()+" 句</b>"+(state.title?"《"+esc(state.title)+"》":"")+
+      "，字幕出現了。播放原唱，跑到每一句會顯示讀音、翻譯與文法；點任一句跳到那一句。");
+    afterApply();
+    return true;
+  }
+  /* one paste box: analysis-pack JSON / LRC / plain lyrics, auto-detected */
+  function applyPaste(raw){
+    var text = String(raw||"").trim()
+      .replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+    if(!text){ noteErr("還沒貼上內容：先在單字庫按「複製解析包」，再回來長按框框貼上。");
+      pasteInput.focus(); return false; }
+    if(text.charAt(0)==="{") return applyPack(text);
+    var lines=parseLyrics(text);
+    if(!lines.some(function(l){return l.text;})){
+      noteErr("看不懂貼上的內容。請貼解析包 JSON、LRC，或一句一行的純歌詞。"); return false;
+    }
+    /* keep analysis (translation/tokens/grammar) when re-applying timed lyrics */
+    var oldByText={};
+    state.lines.forEach(function(l){ if(l.text) oldByText[l.text]=l; });
+    lines.forEach(function(l){
+      var o=oldByText[l.text];
+      if(o && (o.tokens||o.translation)){
+        l.translation=o.translation||""; l.tokens=o.tokens||[];
+        l.keyVocab=o.keyVocab||[]; l.grammar=o.grammar||[];
+      }
+    });
+    state.lines=lines; activeIdx=-1; save(); renderSubs();
+    noteOk("已套用 "+textCount()+" 句（已標時間 "+timedCount()+" 句）。");
+    setStatus(timedCount()===textCount()
+      ? "<b>已套用 "+textCount()+" 句，時間已對齊。</b>字幕出現了，播放原唱點任一句跳唱。"
+      : "<b>已套用 "+textCount()+" 句。</b>播放原唱，唱到哪句就按那句旁的「標記」。");
+    afterApply();
+    return true;
+  }
+
+  /* ---------- settings ---------- */
+  $("settingsBtn").addEventListener("click", function(){
+    if(settings.hidden) openSettings(!textCount());
+    else settings.hidden=true;
+  });
+  $("applyBtn").addEventListener("click", function(){ applyPaste(pasteInput.value); });
+  var urlInput2=$("urlInput2");
+  urlInput2.addEventListener("input", function(){ urlInput.value=urlInput2.value; });
+  urlInput.addEventListener("input", function(){ urlInput2.value=urlInput.value; });
+  $("loadBtn2").addEventListener("click", function(){
+    urlInput.value=urlInput2.value; loadFromInput(); });
+  urlInput2.addEventListener("keydown", function(e){
+    if(e.key==="Enter"){ urlInput.value=urlInput2.value; loadFromInput(); } });
+  var fileInput=$("fileInput");
+  $("fileBtn").addEventListener("click", function(){ fileInput.click(); });
+  $("fileBtn").addEventListener("keydown", function(e){
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener("change", function(){
+    var f=fileInput.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){ pasteInput.value=String(r.result||"");
+      if(applyPaste(pasteInput.value))
+        noteOk("已讀入 "+f.name+" 並套用 "+textCount()+" 句。"); };
+    r.readAsText(f);
+  });
+  $("exportBtn").addEventListener("click", function(){
+    if(!textCount()){ noteErr("還沒有歌詞可匯出。"); return; }
+    var blob=new Blob([linesToLrc()],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="lyrics.lrc"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  });
+  $("clearBtn").addEventListener("click", function(){
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    idbDel(function(){ updateStorageStatus(); });
+    storageInfo.lastSavedAt=null;
+    state.lines=[]; state.url=EXAMPLE_URL; state.title=""; state.artist=""; activeIdx=-1;
+    urlInput.value=EXAMPLE_URL; urlInput2.value=EXAMPLE_URL; pasteInput.value="";
+    renderSubs(); noteOk("已清除（兩處儲存都清了）。");
+    setStatus("資料已清除。照字幕區三步貼上解析包重新開始。");
+  });
+
+  /* ---------- backup file: analysis + times, last-resort restore ---------- */
+  function backupData(){
+    return {type:"zhu-ju-player-backup", version:1,
+      exportedAt:new Date().toISOString(),
+      url:state.url, videoId:state.videoId, title:state.title,
+      artist:state.artist, lines:state.lines, speed:state.speed,
+      loop:state.loop, autoScroll:state.autoScroll, showTrans:state.showTrans};
+  }
+  function restoreBackup(pack){
+    state.lines=pack.lines.map(function(l){
+      return { text:String(l.text||""),
+        time:(typeof l.time==="number" && isFinite(l.time)) ? l.time
+             : (typeof l.startSec==="number" ? l.startSec : null),
+        translation:l.translation||"",
+        tokens:Array.isArray(l.tokens)?l.tokens:[],
+        keyVocab:Array.isArray(l.keyVocab)?l.keyVocab:[],
+        grammar:Array.isArray(l.grammar)?l.grammar:[] };
+    }).filter(function(l){return l.text;});
+    if(!state.lines.length){ noteErr("備份檔裡沒有歌詞。"); return false; }
+    state.title=pack.title||""; state.artist=pack.artist||"";
+    if(pack.speed) state.speed=pack.speed;
+    state.loop=!!pack.loop;
+    state.autoScroll=pack.autoScroll!==false;
+    state.showTrans=pack.showTrans!==false;
+    var vid=pack.videoId||parseVideoId(pack.url||"");
+    if(vid){ state.videoId=vid; state.url="https://youtu.be/"+vid;
+      urlInput.value=state.url; urlInput2.value=state.url; }
+    activeIdx=-1;
+    syncSpeed(); syncLoop(); syncAuto(); syncTrans();
+    save(); requestPersist(); renderSubs();
+    if(vid) loadFromInput();
+    noteOk("已匯入備份："+textCount()+" 句（已標時間 "+timedCount()+" 句），之後打開會自動還原。");
+    setStatus("<b>備份已還原 "+textCount()+" 句</b>"+(state.title?"《"+esc(state.title)+"》":"")+
+      "。播放原唱，點任一句跳到那一句。");
+    afterApply();
+    return true;
+  }
+  var backupNote=$("backupNote");
+  $("exportBackupBtn").addEventListener("click", function(){
+    if(!textCount()){ backupNote.textContent="還沒有歌詞可備份，先貼上解析包。";
+      backupNote.classList.remove("ok"); return; }
+    var blob=new Blob([JSON.stringify(backupData(),null,2)],
+      {type:"application/json;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="song-player-backup.json"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    backupNote.textContent="備份檔已下載（"+textCount()+" 句含解析與時間），存到「檔案」App 保底。";
+    backupNote.classList.add("ok");
+  });
+  var backupInput=$("backupInput");
+  $("backupBtn").addEventListener("click", function(){ backupInput.click(); });
+  $("backupBtn").addEventListener("keydown", function(e){
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); backupInput.click(); } });
+  backupInput.addEventListener("change", function(){
+    var f=backupInput.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      var ok=applyPaste(String(r.result||""));
+      backupNote.textContent=ok
+        ? "已從 "+f.name+" 還原 "+textCount()+" 句，之後打開自動還原。"
+        : "讀不懂這個檔案，請選之前匯出的備份檔（song-player-backup.json）。";
+      backupNote.classList.toggle("ok",ok);
+    };
+    r.readAsText(f);
+    backupInput.value="";
+  });
+
+  /* ---------- init ---------- */
+  var lsSavedAt=restore();
+  urlInput.value=state.url||EXAMPLE_URL;
+  $("urlInput2").value=urlInput.value;
+  state.videoId=parseVideoId(urlInput.value);
+  syncSpeed();
+  syncLoop(); syncAuto(); syncTrans(); renderSubs();
+  if(lsSavedAt && textCount())
+    setStatus("<b>已還原上次的歌詞</b>（"+textCount()+" 句・已標時間 "+timedCount()+" 句）。按播放，點任一句跳唱。");
+  if(state.videoId) createPlayer(state.videoId);
+  else showFallback("貼上 YouTube 連結，按「載入影片」。");
+  requestPersist();
+  updateStorageStatus();
+  /* IndexedDB second chance: if localStorage was cleared (or this is the
+     home-screen container where only IndexedDB survived), restore from
+     there; if only localStorage had data, copy it into IndexedDB now. */
+  idbGet(function(err,d){
+    storageInfo.idbOk=!err; updateStorageStatus();
+    if(err) return;
+    var data=null;
+    try{ data=(typeof d==="string")?JSON.parse(d):d; }catch(e){}
+    var idbHas=data && Array.isArray(data.lines) &&
+      data.lines.some(function(l){return l.text;});
+    if(idbHas && (data.savedAt||0)>=lsSavedAt &&
+       JSON.stringify(data.lines)!==JSON.stringify(state.lines)){
+      var prevVideo=state.videoId;
+      applySavedData(data);
+      urlInput.value=state.url||EXAMPLE_URL;
+      $("urlInput2").value=urlInput.value;
+      state.videoId=parseVideoId(urlInput.value);
+      activeIdx=-1;
+      syncSpeed(); syncLoop(); syncAuto(); syncTrans(); renderSubs();
+      setStatus("<b>已還原上次的歌詞</b>（"+textCount()+" 句・已標時間 "+timedCount()+
+        " 句，從備援儲存讀回）。按播放，點任一句跳唱。");
+      if(state.videoId && state.videoId!==prevVideo) createPlayer(state.videoId);
+      try{ localStorage.setItem(STORE_KEY,JSON.stringify(data));
+        storageInfo.lsOk=true; hideStorageWarn(); }catch(e){}
+      updateStorageStatus();
+    }else if(lsSavedAt && textCount() && !idbHas){
+      save(); /* migrate localStorage-only data into IndexedDB */
+    }
+  });
+  /* flush both stores when leaving, so a kill doesn't lose the last mark */
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState==="hidden" && textCount()) save();
+  });
+  window.addEventListener("pagehide", function(){ if(textCount()) save(); });
+
+  /* exposed for sandbox verification */
+  window.__playerTest={parseLyrics:parseLyrics,parseVideoId:parseVideoId,
+    linesToLrc:linesToLrc,state:state,fmt:fmt,applyPack:applyPack,
+    setActive:setActive,renderSubs:renderSubs,applyPaste:applyPaste,
+    embedSrc:embedSrc,EMBED_HOSTS:EMBED_HOSTS,
+    save:save,idbGet:idbGet,idbDel:idbDel,backupData:backupData,
+    restoreBackup:restoreBackup,storageInfo:storageInfo,STORE_KEY:STORE_KEY};
+})();
+</script>
+</body>
+</html>
