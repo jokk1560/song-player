@@ -71,7 +71,8 @@
     border-bottom:1px solid var(--line);flex-wrap:wrap}
   .subs-head .title{font-weight:700;margin-right:auto}
   .subs-head button{min-height:36px;padding:5px 12px;font-size:13px}
-  .subs{overflow-y:auto;flex:1;padding:8px;scroll-behavior:smooth}
+  .subs{position:relative;overflow-y:auto;flex:1;padding:8px;scroll-behavior:smooth;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .line{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
     border:0;background:transparent;border-radius:10px;padding:10px 10px;
     min-height:48px;cursor:pointer}
@@ -152,6 +153,32 @@
   .guide li b{color:#fff}
   .guide .guide-btn{width:100%;min-height:52px;font-size:17px}
   .guide .alt{color:var(--muted);font-size:13px;line-height:1.7;margin:12px 0 0;text-align:center}
+  /* song library */
+  .library{margin-bottom:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px}
+  .library[hidden]{display:none}
+  .library-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .library-head h2{font-size:17px;margin:0}
+  .library-head .note{color:var(--muted);font-size:13px;margin-right:auto}
+  .song-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .song-entry{border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    background:var(--panel2);cursor:pointer}
+  .song-entry.current{border-color:var(--accent);background:var(--active-bg)}
+  .song-entry .row1{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .song-entry input[type=text]{min-height:38px;padding:6px 10px;font-size:15px;
+    background:#14141a}
+  .song-entry .song-title{flex:2 1 200px;font-weight:700}
+  .song-entry .song-artist{flex:1 1 130px}
+  .song-entry .badge{flex:0 0 auto;background:var(--accent);color:#fff;
+    border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
+  .song-entry .meta{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:7px;
+    word-break:break-all}
+  .song-entry .meta a{color:var(--accent2);text-decoration:none}
+  .song-entry .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .song-entry .actions button{min-height:38px;padding:6px 14px;font-size:14px}
+  .song-entry .del.armed{background:#5a1f1a;border-color:var(--accent);color:#ffb3ab;
+    font-weight:700}
+  .library-empty{color:var(--muted);line-height:1.8;margin:12px 0 2px}
   @media (max-width:860px){
     /* slim first screen: thin toolbar, sticky video + one control row,
        current line, then subtitles right below */
@@ -162,8 +189,12 @@
     .topbar .url,.topbar #loadBtn{display:none}
     .topbar .status{order:1;flex:1;min-width:0;font-size:12px;line-height:1.45;
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .topbar #settingsBtn{order:2;flex:0 0 auto;min-height:38px;padding:6px 14px;
+    .topbar #libraryBtn{order:2;flex:0 0 auto;min-height:38px;padding:6px 12px;
       font-size:14px;white-space:nowrap}
+    .topbar #settingsBtn{order:3;flex:0 0 auto;min-height:38px;padding:6px 12px;
+      font-size:14px;white-space:nowrap}
+    .library{order:0;padding:12px}
+    .song-entry .song-title,.song-entry .song-artist{flex:1 1 100%}
     .video-box{order:1;position:sticky;top:8px;z-index:6}
     .controls.main{order:2;position:sticky;z-index:6;background:var(--bg);
       top:calc(8px + (100vw - 20px)*0.5625);
@@ -183,8 +214,11 @@
     .grammar-card{padding:10px 12px}
     .grammar-card .g-body{font-size:14px}
     .mark-controls,.hint{display:none}
-    .subs-col{order:4;height:auto;min-height:0;margin-top:10px}
-    .subs{overflow:visible;padding:6px}
+    /* subtitles scroll inside their own container (not the page), so the
+       active line can stay anchored near the top on phones too */
+    .subs-col{order:4;height:min(48dvh,520px);min-height:280px;margin-top:10px}
+    .subs-col.empty{height:auto;min-height:0}
+    .subs{padding:6px}
     .subs-head{padding:8px 10px;gap:6px}
     .subs-head button{min-height:32px;padding:4px 10px;font-size:12.5px}
     #subsCount{font-size:12px}
@@ -210,10 +244,20 @@
       placeholder="貼上 YouTube 連結（例：https://youtu.be/…）"
       aria-label="YouTube 連結">
     <button class="primary" id="loadBtn" type="button">載入影片</button>
+    <button id="libraryBtn" type="button" aria-expanded="false">歌單</button>
     <button id="settingsBtn" type="button">貼歌詞／設定</button>
     <div class="status" id="status">貼上影片連結與歌詞後，點任一句字幕就會從那一句開始唱。</div>
   </div>
   <div class="storage-warn" id="storageWarn" role="alert"></div>
+
+  <section class="library" id="library" hidden aria-label="歌曲歌單">
+    <div class="library-head">
+      <h2>歌單 <span id="libraryCount" style="color:var(--muted);font-size:14px"></span></h2>
+      <span class="note">每首歌自動存成條目（含解析與時間），點條目切換；歌名／歌手可直接改。</span>
+      <button class="primary" id="addSongBtn" type="button">＋ 新增歌曲</button>
+    </div>
+    <div class="song-list" id="songList"></div>
+  </section>
 
   <div class="stage">
     <div class="video-col">
@@ -279,7 +323,8 @@
     <h2>貼上歌詞／解析包</h2>
     <p>在單字庫歌曲頁按「複製解析包」，回到這裡長按下方框框貼上，再按「套用」——
        字幕、讀音、翻譯與文法就會出現。也可以貼 LRC 或純歌詞。
-       貼好的內容會雙重存在這台裝置裡（localStorage＋IndexedDB），下次開啟自動還原，不用重貼。</p>
+       貼好的內容會雙重存在這台裝置裡（localStorage＋IndexedDB），下次開啟自動還原，不用重貼。
+       要加新歌先按上方「歌單 → ＋ 新增歌曲」再貼，就不會覆蓋舊歌；貼上不同影片的解析包也會自動存成新條目。</p>
     <textarea id="pasteInput" placeholder="在這裡長按貼上，三種都可以：&#10;・單字庫複製的解析包 JSON（含讀音、翻譯、重點單字、文法）&#10;・LRC 歌詞（[01:23.45]歌詞，時間自動對齊）&#10;・純歌詞（一句一行，之後邊播邊按「標記」對時間）"></textarea>
     <div class="row">
       <button class="primary" id="applyBtn" type="button">套用</button>
@@ -288,22 +333,22 @@
         <span role="button" tabindex="0" id="fileBtn" class="file-btn">匯入檔案（.lrc／.json）</span>
       </label>
       <button id="exportBtn" type="button">匯出 .lrc</button>
-      <button class="danger" id="clearBtn" type="button">清除全部資料</button>
+      <button class="danger" id="clearBtn" type="button">清除全部資料（含歌單）</button>
       <span class="note" id="pasteNote" role="status"></span>
     </div>
 
     <h2 style="margin-top:22px">儲存與備份</h2>
     <p id="storageStatus">儲存狀態確認中…</p>
-    <p>歌詞、解析與時間會同時存進這台裝置的兩處空間，打開時任一處有資料就自動還原，
+    <p>整個歌單（每首歌的歌詞、解析與時間）會同時存進這台裝置的兩處空間，打開時任一處有資料就自動還原，
        並已向系統申請「持久儲存」避免被清除。注意：iPhone <b>主畫面圖示和 Safari 是分開的儲存空間</b>——
        若圖示打開是空的，請在圖示裡貼一次（之後會記住），或先用 Safari 開同一個連結貼好，
        再從 Safari「分享 → 加入主畫面」。若資料還是被系統清除，用備份檔保底：
        匯出後存到「檔案」App，下次匯入就全部回來。</p>
     <div class="row">
-      <button id="exportBackupBtn" type="button">匯出備份檔</button>
+      <button id="exportBackupBtn" type="button">匯出歌單備份檔</button>
       <label style="display:inline-flex">
         <input type="file" id="backupInput" accept=".json,application/json" hidden>
-        <span role="button" tabindex="0" id="backupBtn" class="file-btn">匯入備份檔</span>
+        <span role="button" tabindex="0" id="backupBtn" class="file-btn">匯入歌單備份檔</span>
       </label>
       <span class="note" id="backupNote" role="status"></span>
     </div>
@@ -326,6 +371,7 @@
     showTrans: true,
     title: "", artist: ""
   };
+  var library = { songs: [], currentId: null };
   var player = null, playerReady = false, apiReady = false, pendingVideoId = "";
   var activeIdx = -1, playing = false, loadTimer = null;
 
@@ -394,20 +440,98 @@
      navigator.storage.persist() makes "open and it's just there" reliable.
      A backup file (below) is the last-resort path. */
   var storageInfo={lsOk:null,idbOk:null,persisted:null,lastSavedAt:null};
+  function makeId(){
+    return "song-"+Date.now().toString(36)+"-"+
+      Math.floor(Math.random()*1e6).toString(36);
+  }
+  function sanitizeSong(raw){
+    if(!raw || typeof raw!=="object") return null;
+    var url=String(raw.url||"");
+    var vid=raw.videoId||parseVideoId(url);
+    if(vid && !url) url="https://youtu.be/"+vid;
+    return { id:String(raw.id||makeId()),
+      title:String(raw.title||"")||"未命名歌曲",
+      artist:String(raw.artist||""), url:url, videoId:vid||"",
+      lines:Array.isArray(raw.lines)?raw.lines:[],
+      createdAt:raw.createdAt||Date.now(),
+      updatedAt:raw.updatedAt||raw.createdAt||Date.now(),
+      lastOpenedAt:raw.lastOpenedAt||raw.updatedAt||raw.createdAt||Date.now() };
+  }
+  function currentSong(){
+    for(var i=0;i<library.songs.length;i++)
+      if(library.songs[i].id===library.currentId) return library.songs[i];
+    return null;
+  }
+  function songCounts(song){
+    var lines=(song&&song.lines)||[];
+    return { total:lines.filter(function(l){return l.text;}).length,
+      timed:lines.filter(function(l){return l.text&&l.time!=null;}).length };
+  }
+  /* Fold the working state into its library entry (auto-creating the first
+     entry once lyrics exist), so switching songs never loses marks. */
+  function syncCurrentToLibrary(){
+    var song=currentSong();
+    if(!song){
+      if(!textCount()) return null;
+      song={ id:makeId(), title:state.title||"未命名歌曲",
+        artist:state.artist||"", url:state.url||"",
+        videoId:parseVideoId(state.url), lines:state.lines,
+        createdAt:Date.now(), updatedAt:Date.now(), lastOpenedAt:Date.now() };
+      library.songs.push(song); library.currentId=song.id;
+      return song;
+    }
+    var before=JSON.stringify([song.title,song.artist,song.url,song.lines]);
+    song.title=state.title||song.title||"未命名歌曲";
+    song.artist=state.artist||"";
+    song.url=state.url||""; song.videoId=parseVideoId(state.url);
+    song.lines=state.lines;
+    if(JSON.stringify([song.title,song.artist,song.url,song.lines])!==before)
+      song.updatedAt=Date.now();
+    return song;
+  }
   function snapshot(){
-    return {v:2, savedAt:Date.now(), url:state.url, lines:state.lines,
+    syncCurrentToLibrary();
+    return {v:3, savedAt:Date.now(),
+      currentId:library.currentId,
+      songs:JSON.parse(JSON.stringify(library.songs)),
+      url:state.url, lines:state.lines,
       speed:state.speed, loop:state.loop, autoScroll:state.autoScroll,
       showTrans:state.showTrans, title:state.title, artist:state.artist};
   }
   function applySavedData(d){
     if(!d) return false;
-    if(d.url) state.url = d.url;
-    if(Array.isArray(d.lines)) state.lines = d.lines;
     if(d.speed) state.speed = d.speed;
     state.loop = !!d.loop;
     state.autoScroll = d.autoScroll !== false;
     state.showTrans = d.showTrans !== false;
-    state.title = d.title||""; state.artist = d.artist||"";
+    if(Array.isArray(d.songs)){
+      library.songs=d.songs.map(sanitizeSong).filter(Boolean);
+      library.currentId=null;
+      for(var i=0;i<library.songs.length;i++)
+        if(library.songs[i].id===d.currentId) library.currentId=d.currentId;
+      if(!library.currentId && library.songs.length)
+        library.currentId=library.songs.slice().sort(function(a,b){
+          return b.lastOpenedAt-a.lastOpenedAt; })[0].id;
+    }else if((Array.isArray(d.lines)&&d.lines.some(function(l){return l.text;}))||d.title){
+      /* v2 single-song data migrates into the first library entry */
+      var legacy=sanitizeSong({id:"song-legacy-"+(d.savedAt||"1"),
+        title:d.title, artist:d.artist, url:d.url, lines:d.lines,
+        createdAt:d.savedAt, updatedAt:d.savedAt, lastOpenedAt:d.savedAt});
+      library.songs=legacy?[legacy]:[];
+      library.currentId=legacy?legacy.id:null;
+    }else{
+      library.songs=[]; library.currentId=null;
+    }
+    var song=currentSong();
+    if(song){
+      state.url=song.url||EXAMPLE_URL; state.lines=song.lines||[];
+      state.title=song.title==="未命名歌曲"?"":song.title;
+      state.artist=song.artist||"";
+    }else{
+      state.url=d.url||EXAMPLE_URL;
+      state.lines=Array.isArray(d.lines)?d.lines:[];
+      state.title=d.title||""; state.artist=d.artist||"";
+    }
     return true;
   }
   function isStandalone(){
@@ -549,7 +673,9 @@
   function textCount(){ return state.lines.filter(function(l){return l.text;}).length; }
 
   function renderSubs(){
+    var keepScroll = subsEl.scrollTop;
     subsEl.innerHTML = "";
+    subsEl.parentElement.classList.toggle("empty", !textCount());
     $("subsCount").textContent = textCount()
       ? textCount()+" 句・已標時間 "+timedCount()+" 句" : "";
     if(!textCount()){
@@ -607,32 +733,45 @@
       });
       subsEl.appendChild(row);
     });
+    /* rebuilding rows collapses the container and resets scrollTop to 0;
+       put it back (or re-anchor on the active line) so the list doesn't
+       jump after marking / nudging / toggling translation */
+    var cur = activeIdx>=0 ? rowEl(activeIdx) : null;
+    if(cur && state.autoScroll) scrollSubsToActive(cur, "auto");
+    else subsEl.scrollTop = activeIdx>=0 ? keepScroll : 0;
     updateNow();
   }
   function rowEl(i){ return subsEl.querySelector('.line[data-idx="'+i+'"]'); }
+  /* Scroll ONLY the subtitle container so the active line sits a fixed
+     anchor distance below the container's top edge (about one line of
+     context above it), on desktop and mobile alike.
+     The target is derived from live rects, not cur.offsetTop: offsetTop is
+     measured from the offsetParent (the page, since no ancestor was
+     positioned), so it included the toolbar + subtitle header height and
+     overscrolled by roughly an extra line every advance. */
+  function scrollSubsToActive(cur, behavior){
+    if(!cur) return;
+    var anchor = Math.min(76, Math.max(52, cur.offsetHeight));
+    var delta = cur.getBoundingClientRect().top -
+                subsEl.getBoundingClientRect().top;
+    var maxTop = Math.max(0, subsEl.scrollHeight - subsEl.clientHeight);
+    var target = Math.min(maxTop, Math.max(0, subsEl.scrollTop + delta - anchor));
+    if(Math.abs(target - subsEl.scrollTop) < 2) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    subsEl.scrollTo({top: target,
+      behavior: behavior || (reduce ? "auto" : "smooth")});
+  }
   function setActive(i, scroll){
-    if(i===activeIdx){ updateNow(); return; }
+    if(i===activeIdx){
+      if(scroll && state.autoScroll) scrollSubsToActive(rowEl(i));
+      updateNow(); return;
+    }
     var prev=rowEl(activeIdx); if(prev) prev.classList.remove("active");
     activeIdx=i;
     var cur=rowEl(i);
     if(cur){
       cur.classList.add("active");
-      if(scroll && state.autoScroll){
-        if(subsEl.scrollHeight > subsEl.clientHeight + 4){
-          subsEl.scrollTo({top: cur.offsetTop - subsEl.clientHeight/2 + cur.clientHeight/2,
-            behavior:"smooth"});
-        }else{
-          /* mobile: subtitles flow with the page; keep the active line
-             below the sticky video + control bar */
-          var stickyH = $("videoBox").offsetHeight +
-            document.querySelector(".controls.main").offsetHeight + 24;
-          var rect = cur.getBoundingClientRect();
-          if(rect.top < stickyH + 30 || rect.top > window.innerHeight - 130){
-            window.scrollTo({top: window.scrollY + rect.top - stickyH - 70,
-              behavior:"smooth"});
-          }
-        }
-      }
+      if(scroll && state.autoScroll) scrollSubsToActive(cur);
     }
     updateNow();
   }
@@ -725,9 +864,20 @@
     if(msg) fallbackText.textContent = msg;
     openYt.href = state.videoId
       ? "https://www.youtube.com/watch?v="+state.videoId : "#";
+    openYt.style.display = state.videoId ? "" : "none";
+    $("retryBtn").style.display = state.videoId ? "" : "none";
     fallback.classList.add("show");
   }
   function hideFallback(){ fallback.classList.remove("show"); }
+  function clearPlayer(msg){
+    embedGen++; pendingVideoId=""; clearTimeout(loadTimer);
+    if(player && player.destroy){ try{ player.destroy(); }catch(e){} }
+    player=null; playerReady=false; playing=false; setPlayLabel(false);
+    $("videoBox").querySelectorAll("iframe,#player").forEach(function(f){ f.remove(); });
+    var holder=document.createElement("div"); holder.id="player";
+    $("videoBox").insertBefore(holder, fallback);
+    showFallback(msg||"貼上 YouTube 連結，按「載入影片」。");
+  }
 
   /* Embed compatibility: some domains (e.g. muse.ai share pages, in-app
      browsers) get 101/150 from YouTube even for videos that embed fine on
@@ -919,6 +1069,7 @@
     if(t==null){ setStatus("播放器還沒載入，無法標記時間。改用 localhost 版或換網域開啟後，邊播邊標。"); return; }
     state.lines[i].time=Math.round(t*100)/100;
     save(); renderSubs(); setActive(i,false);
+    if(!$("library").hidden) renderLibrary();
     setStatus("<b>已標記</b>「"+esc(state.lines[i].text)+"」在 "+fmt(t)+"，點這一句就能跳回來唱。");
   }
   function markNext(){
@@ -1026,10 +1177,22 @@
     var pack;
     try{ pack=JSON.parse(raw); }catch(e){
       noteErr("解析包格式不正確（不是有效的 JSON），請重新複製貼上。"); return false; }
+    if(pack && pack.type==="zhu-ju-player-backup") return restoreBackup(pack);
     if(!pack || !Array.isArray(pack.lines) || !pack.lines.length){
       noteErr("解析包裡沒有 lines，請確認複製完整。"); return false; }
-    if(pack.type==="zhu-ju-player-backup") return restoreBackup(pack);
-    var oldTimes=state.lines.filter(function(l){return l.text;})
+    var vid=pack.youtubeId||parseVideoId(pack.youtubeUrl||pack.url||"");
+    /* A pack for a different video (or a different titled song) becomes a
+       new library entry instead of overwriting the current song. */
+    var isNewSong = !!(currentSong() && textCount() &&
+      ((vid && state.videoId && vid!==state.videoId) ||
+       (!vid && pack.title && state.title && pack.title!==state.title)));
+    if(isNewSong){
+      syncCurrentToLibrary();
+      library.currentId=null;
+      state.title=""; state.artist="";
+      if(!vid){ state.url=""; urlInput.value=""; $("urlInput2").value=""; }
+    }
+    var oldTimes=isNewSong?[]:state.lines.filter(function(l){return l.text;})
       .map(function(l){return l.time;});
     state.lines=pack.lines.map(function(l,i){
       var t=(typeof l.startSec==="number" && isFinite(l.startSec)) ? l.startSec
@@ -1041,17 +1204,18 @@
         keyVocab:Array.isArray(l.keyVocab)?l.keyVocab:[],
         grammar:Array.isArray(l.grammar)?l.grammar:[] };
     }).filter(function(l){return l.text;});
-    state.title=pack.title||""; state.artist=pack.artist||"";
+    state.title=pack.title||state.title||""; state.artist=pack.artist||state.artist||"";
     activeIdx=-1;
-    var vid=pack.youtubeId||parseVideoId(pack.youtubeUrl||pack.url||"");
     if(vid){ state.videoId=vid; state.url="https://youtu.be/"+vid;
       urlInput.value=state.url; $("urlInput2").value=state.url; }
-    save(); renderSubs();
+    save(); renderSubs(); renderLibrary();
     var withTime=timedCount();
     if(vid) loadFromInput();
-    noteOk("已套用解析包："+textCount()+" 句（已標時間 "+withTime+" 句）。");
+    noteOk("已套用解析包："+textCount()+" 句（已標時間 "+withTime+" 句），"+
+      (isNewSong?"已存成歌單新條目，沒有覆蓋舊歌。":"已存入歌單條目。"));
     setStatus("<b>已套用 "+textCount()+" 句</b>"+(state.title?"《"+esc(state.title)+"》":"")+
-      "，字幕出現了。播放原唱，跑到每一句會顯示讀音、翻譯與文法；點任一句跳到那一句。");
+      "，字幕出現了。播放原唱，跑到每一句會顯示讀音、翻譯與文法；點任一句跳到那一句。"+
+      "之後在「歌單」就能切回這首。");
     afterApply();
     return true;
   }
@@ -1076,14 +1240,202 @@
         l.keyVocab=o.keyVocab||[]; l.grammar=o.grammar||[];
       }
     });
-    state.lines=lines; activeIdx=-1; save(); renderSubs();
-    noteOk("已套用 "+textCount()+" 句（已標時間 "+timedCount()+" 句）。");
+    state.lines=lines; activeIdx=-1; save(); renderSubs(); renderLibrary();
+    noteOk("已套用 "+textCount()+" 句（已標時間 "+timedCount()+" 句），已存入歌單條目"+
+      (state.title?"《"+state.title+"》":"（可在「歌單」改歌名）")+"。");
     setStatus(timedCount()===textCount()
       ? "<b>已套用 "+textCount()+" 句，時間已對齊。</b>字幕出現了，播放原唱點任一句跳唱。"
       : "<b>已套用 "+textCount()+" 句。</b>播放原唱，唱到哪句就按那句旁的「標記」。");
     afterApply();
     return true;
   }
+
+  /* ---------- song library UI ---------- */
+  function fmtOpened(ts){
+    if(!ts) return "尚未開啟";
+    var d=new Date(ts);
+    return d.toLocaleString("zh-TW",{month:"numeric",day:"numeric",
+      hour:"2-digit",minute:"2-digit",hour12:false});
+  }
+  function renderLibrary(){
+    var list=$("songList");
+    $("libraryCount").textContent=library.songs.length
+      ? "（"+library.songs.length+" 首）" : "";
+    $("libraryBtn").textContent=library.songs.length
+      ? "歌單（"+library.songs.length+"）" : "歌單";
+    list.innerHTML="";
+    if(!library.songs.length){
+      var empty=document.createElement("p"); empty.className="library-empty";
+      empty.textContent="還沒有條目：貼上解析包會自動存成第一首，或按「＋ 新增歌曲」開始。";
+      list.appendChild(empty); return;
+    }
+    library.songs.slice().sort(function(a,b){
+      return b.lastOpenedAt-a.lastOpenedAt; }).forEach(function(song){
+      var counts=songCounts(song), isCurrent=song.id===library.currentId;
+      var entry=document.createElement("article");
+      entry.className="song-entry"+(isCurrent?" current":"");
+      entry.dataset.id=song.id;
+      var row1=document.createElement("div"); row1.className="row1";
+      var titleIn=document.createElement("input");
+      titleIn.type="text"; titleIn.className="song-title";
+      titleIn.value=song.title; titleIn.setAttribute("aria-label","歌名");
+      titleIn.title="歌名（可直接修改）";
+      var artistIn=document.createElement("input");
+      artistIn.type="text"; artistIn.className="song-artist";
+      artistIn.value=song.artist; artistIn.placeholder="歌手";
+      artistIn.setAttribute("aria-label","歌手");
+      artistIn.title="歌手（可直接修改）";
+      row1.appendChild(titleIn); row1.appendChild(artistIn);
+      if(isCurrent){
+        var badge=document.createElement("span"); badge.className="badge";
+        badge.textContent="目前這首"; row1.appendChild(badge);
+      }
+      entry.appendChild(row1);
+      var meta=document.createElement("div"); meta.className="meta";
+      meta.textContent=counts.total+" 句・已標時間 "+counts.timed+" 句・最後開啟 "+
+        fmtOpened(song.lastOpenedAt)+(song.url?"・":"");
+      if(song.url){
+        var a=document.createElement("a");
+        a.href=song.url; a.target="_blank"; a.rel="noopener";
+        a.textContent=song.videoId?"youtu.be/"+song.videoId:song.url;
+        meta.appendChild(a);
+      }else{
+        meta.appendChild(document.createTextNode("・尚未設定 YouTube 連結"));
+      }
+      entry.appendChild(meta);
+      var actions=document.createElement("div"); actions.className="actions";
+      var openBtn=document.createElement("button"); openBtn.type="button";
+      openBtn.className=isCurrent?"":"primary";
+      openBtn.textContent=isCurrent?"目前播放中":"開啟這首";
+      openBtn.disabled=isCurrent;
+      openBtn.addEventListener("click", function(){ loadSong(song.id); });
+      var delBtn=document.createElement("button"); delBtn.type="button";
+      delBtn.className="del danger"; delBtn.textContent="刪除";
+      delBtn.addEventListener("click", function(){
+        if(delBtn.dataset.armed){
+          deleteSong(song.id);
+        }else{
+          delBtn.dataset.armed="1"; delBtn.classList.add("armed");
+          delBtn.textContent="確認刪除《"+song.title+"》？";
+          setTimeout(function(){
+            delete delBtn.dataset.armed; delBtn.classList.remove("armed");
+            delBtn.textContent="刪除";
+          },4000);
+        }
+      });
+      actions.appendChild(openBtn); actions.appendChild(delBtn);
+      entry.appendChild(actions);
+      function rename(){
+        song.title=titleIn.value.trim()||"未命名歌曲";
+        song.artist=artistIn.value.trim();
+        if(isCurrent){ state.title=song.title==="未命名歌曲"?"":song.title;
+          state.artist=song.artist; }
+        song.updatedAt=Date.now(); save(); renderLibrary();
+        setStatus("<b>已更新條目</b>《"+esc(song.title)+"》"+
+          (song.artist?"・"+esc(song.artist):"")+"。");
+      }
+      titleIn.addEventListener("change", rename);
+      artistIn.addEventListener("change", rename);
+      entry.addEventListener("click", function(ev){
+        var tag=(ev.target.tagName||"").toLowerCase();
+        if(tag==="input"||tag==="button"||tag==="a") return;
+        if(!isCurrent) loadSong(song.id);
+      });
+      list.appendChild(entry);
+    });
+  }
+  function pruneBlankCurrent(){
+    var song=currentSong();
+    if(song && !songCounts(song).total && !song.url &&
+       (song.title==="未命名歌曲"||!song.title) && !song.artist){
+      library.songs=library.songs.filter(function(x){return x.id!==song.id;});
+      library.currentId=null;
+    }
+  }
+  function loadSong(id, opts){
+    opts=opts||{};
+    if(id===library.currentId && !opts.force){ renderLibrary(); return true; }
+    if(opts.sync!==false){ syncCurrentToLibrary(); pruneBlankCurrent(); }
+    var song=null;
+    library.songs.forEach(function(x){ if(x.id===id) song=x; });
+    if(!song) return false;
+    library.currentId=song.id;
+    song.lastOpenedAt=Date.now();
+    state.url=song.url||""; state.lines=song.lines||[];
+    state.title=song.title==="未命名歌曲"?"":song.title;
+    state.artist=song.artist||"";
+    state.videoId=parseVideoId(state.url);
+    urlInput.value=state.url; $("urlInput2").value=state.url;
+    activeIdx=-1; pasteInput.value="";
+    syncSpeed(); syncLoop(); syncAuto(); syncTrans();
+    save(); renderSubs(); renderLibrary();
+    if(state.videoId) createPlayer(state.videoId);
+    else clearPlayer("這首還沒設定 YouTube 連結：在「貼歌詞／設定」貼上連結載入，"+
+      "或貼含影片的解析包。");
+    var counts=songCounts(song);
+    setStatus("<b>已切換到《"+esc(song.title)+"》</b>"+
+      (song.artist?"・"+esc(song.artist):"")+"（"+counts.total+
+      " 句・已標時間 "+counts.timed+" 句）。按播放，點任一句跳唱。");
+    if(window.matchMedia("(max-width:860px)").matches){
+      $("library").hidden=true;
+      $("libraryBtn").setAttribute("aria-expanded","false");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    return true;
+  }
+  function addSong(){
+    syncCurrentToLibrary(); pruneBlankCurrent();
+    var song={ id:makeId(), title:"未命名歌曲", artist:"", url:"",
+      videoId:"", lines:[], createdAt:Date.now(), updatedAt:Date.now(),
+      lastOpenedAt:Date.now() };
+    library.songs.push(song); library.currentId=song.id;
+    state.url=""; state.videoId=""; state.lines=[];
+    state.title=""; state.artist=""; activeIdx=-1;
+    urlInput.value=""; $("urlInput2").value=""; pasteInput.value="";
+    save(); renderSubs(); renderLibrary();
+    clearPlayer("新歌曲：先在下方貼上解析包（或 LRC＋YouTube 連結），套用後就存成歌單條目。");
+    setStatus("<b>新歌曲條目已建立，舊歌還在歌單裡。</b>"+
+      "貼上新解析包按「套用」；若貼 LRC，先在設定區填 YouTube 連結再套用。");
+    openSettings(true);
+    return song;
+  }
+  function deleteSong(id){
+    var target=null;
+    library.songs.forEach(function(x){ if(x.id===id) target=x; });
+    if(!target) return false;
+    var wasCurrent=id===library.currentId;
+    library.songs=library.songs.filter(function(x){return x.id!==id;});
+    if(wasCurrent){
+      library.currentId=null;
+      if(library.songs.length){
+        var next=library.songs.slice().sort(function(a,b){
+          return b.lastOpenedAt-a.lastOpenedAt; })[0];
+        loadSong(next.id,{sync:false});
+        setStatus("<b>已刪除《"+esc(target.title)+"》</b>，已切換到《"+
+          esc(next.title)+"》。");
+      }else{
+        state.url=EXAMPLE_URL; state.videoId=parseVideoId(EXAMPLE_URL);
+        state.lines=[]; state.title=""; state.artist=""; activeIdx=-1;
+        urlInput.value=EXAMPLE_URL; $("urlInput2").value=EXAMPLE_URL;
+        save(); renderSubs(); renderLibrary();
+        createPlayer(state.videoId);
+        setStatus("<b>已刪除《"+esc(target.title)+"》</b>，歌單是空的。"+
+          "貼上解析包會自動存成新條目。");
+      }
+    }else{
+      save(); renderLibrary();
+      setStatus("<b>已刪除《"+esc(target.title)+"》</b>，目前這首不受影響。");
+    }
+    return true;
+  }
+  $("libraryBtn").addEventListener("click", function(){
+    var panel=$("library");
+    panel.hidden=!panel.hidden;
+    $("libraryBtn").setAttribute("aria-expanded",String(!panel.hidden));
+    if(!panel.hidden){ syncCurrentToLibrary(); renderLibrary();
+      panel.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+  });
+  $("addSongBtn").addEventListener("click", addSong);
 
   /* ---------- settings ---------- */
   $("settingsBtn").addEventListener("click", function(){
@@ -1118,55 +1470,85 @@
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   });
   $("clearBtn").addEventListener("click", function(){
+    var btn=$("clearBtn");
+    if(!btn.dataset.armed){
+      btn.dataset.armed="1";
+      btn.textContent="確認清除全部（含歌單 "+library.songs.length+" 首）？";
+      setTimeout(function(){ delete btn.dataset.armed;
+        btn.textContent="清除全部資料（含歌單）"; },4000);
+      return;
+    }
+    delete btn.dataset.armed;
+    btn.textContent="清除全部資料（含歌單）";
     try{ localStorage.removeItem(STORE_KEY); }catch(e){}
     idbDel(function(){ updateStorageStatus(); });
     storageInfo.lastSavedAt=null;
+    library.songs=[]; library.currentId=null;
     state.lines=[]; state.url=EXAMPLE_URL; state.title=""; state.artist=""; activeIdx=-1;
+    state.videoId=parseVideoId(EXAMPLE_URL);
     urlInput.value=EXAMPLE_URL; urlInput2.value=EXAMPLE_URL; pasteInput.value="";
-    renderSubs(); noteOk("已清除（兩處儲存都清了）。");
+    renderSubs(); renderLibrary(); createPlayer(state.videoId);
+    noteOk("已清除（兩處儲存與歌單都清了）。");
     setStatus("資料已清除。照字幕區三步貼上解析包重新開始。");
   });
 
   /* ---------- backup file: analysis + times, last-resort restore ---------- */
   function backupData(){
-    return {type:"zhu-ju-player-backup", version:1,
+    syncCurrentToLibrary();
+    return {type:"zhu-ju-player-backup", version:2,
       exportedAt:new Date().toISOString(),
+      currentId:library.currentId,
+      songs:JSON.parse(JSON.stringify(library.songs)),
       url:state.url, videoId:state.videoId, title:state.title,
       artist:state.artist, lines:state.lines, speed:state.speed,
       loop:state.loop, autoScroll:state.autoScroll, showTrans:state.showTrans};
   }
   function restoreBackup(pack){
-    state.lines=pack.lines.map(function(l){
-      return { text:String(l.text||""),
-        time:(typeof l.time==="number" && isFinite(l.time)) ? l.time
-             : (typeof l.startSec==="number" ? l.startSec : null),
-        translation:l.translation||"",
-        tokens:Array.isArray(l.tokens)?l.tokens:[],
-        keyVocab:Array.isArray(l.keyVocab)?l.keyVocab:[],
-        grammar:Array.isArray(l.grammar)?l.grammar:[] };
-    }).filter(function(l){return l.text;});
-    if(!state.lines.length){ noteErr("備份檔裡沒有歌詞。"); return false; }
-    state.title=pack.title||""; state.artist=pack.artist||"";
+    syncCurrentToLibrary(); /* preserve current edits before merging */
+    var imported=[];
+    if(Array.isArray(pack.songs) && pack.songs.length){
+      imported=pack.songs.map(sanitizeSong).filter(Boolean);
+    }else if(Array.isArray(pack.lines) && pack.lines.length){
+      var vid0=pack.videoId||parseVideoId(pack.url||"");
+      var existing=null;
+      library.songs.forEach(function(x){
+        if(vid0 && x.videoId===vid0 && x.title===(pack.title||x.title)) existing=x;
+      });
+      var single=sanitizeSong({id:existing?existing.id:makeId(),
+        title:pack.title, artist:pack.artist,
+        url:pack.url||(vid0?"https://youtu.be/"+vid0:""),
+        videoId:vid0, lines:pack.lines,
+        createdAt:existing?existing.createdAt:Date.now(),
+        updatedAt:Date.now(), lastOpenedAt:Date.now()});
+      if(single) imported=[single];
+    }
+    if(!imported.length){ noteErr("備份檔裡沒有歌曲。"); return false; }
+    imported.forEach(function(song){
+      var idx=-1;
+      library.songs.forEach(function(x,i){ if(x.id===song.id) idx=i; });
+      if(idx>=0) library.songs[idx]=song; else library.songs.push(song);
+    });
     if(pack.speed) state.speed=pack.speed;
     state.loop=!!pack.loop;
     state.autoScroll=pack.autoScroll!==false;
     state.showTrans=pack.showTrans!==false;
-    var vid=pack.videoId||parseVideoId(pack.url||"");
-    if(vid){ state.videoId=vid; state.url="https://youtu.be/"+vid;
-      urlInput.value=state.url; urlInput2.value=state.url; }
-    activeIdx=-1;
-    syncSpeed(); syncLoop(); syncAuto(); syncTrans();
-    save(); requestPersist(); renderSubs();
-    if(vid) loadFromInput();
-    noteOk("已匯入備份："+textCount()+" 句（已標時間 "+timedCount()+" 句），之後打開會自動還原。");
-    setStatus("<b>備份已還原 "+textCount()+" 句</b>"+(state.title?"《"+esc(state.title)+"》":"")+
-      "。播放原唱，點任一句跳到那一句。");
+    var targetId=null;
+    imported.forEach(function(x){ if(x.id===pack.currentId) targetId=x.id; });
+    if(!targetId) targetId=imported[0].id;
+    loadSong(targetId,{sync:false,force:true});
+    save(); requestPersist(); renderLibrary();
+    noteOk("已匯入備份：歌單共 "+library.songs.length+" 首（本次匯入 "+
+      imported.length+" 首，合併不刪除現有歌曲），之後打開會自動還原。");
+    setStatus("<b>備份已還原，歌單共 "+library.songs.length+" 首。</b>"+
+      "目前《"+esc(state.title||"未命名歌曲")+"》，播放原唱點任一句跳唱；"+
+      "在「歌單」切換其他首。");
     afterApply();
     return true;
   }
   var backupNote=$("backupNote");
   $("exportBackupBtn").addEventListener("click", function(){
-    if(!textCount()){ backupNote.textContent="還沒有歌詞可備份，先貼上解析包。";
+    syncCurrentToLibrary();
+    if(!library.songs.length){ backupNote.textContent="歌單還是空的，先貼上解析包存成條目。";
       backupNote.classList.remove("ok"); return; }
     var blob=new Blob([JSON.stringify(backupData(),null,2)],
       {type:"application/json;charset=utf-8"});
@@ -1174,7 +1556,8 @@
     a.href=URL.createObjectURL(blob);
     a.download="song-player-backup.json"; a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-    backupNote.textContent="備份檔已下載（"+textCount()+" 句含解析與時間），存到「檔案」App 保底。";
+    backupNote.textContent="歌單備份檔已下載（共 "+library.songs.length+
+      " 首，含每首解析與時間），存到「檔案」App 保底。";
     backupNote.classList.add("ok");
   });
   var backupInput=$("backupInput");
@@ -1187,7 +1570,7 @@
     r.onload=function(){
       var ok=applyPaste(String(r.result||""));
       backupNote.textContent=ok
-        ? "已從 "+f.name+" 還原 "+textCount()+" 句，之後打開自動還原。"
+        ? "已從 "+f.name+" 匯入，歌單共 "+library.songs.length+" 首，之後打開自動還原。"
         : "讀不懂這個檔案，請選之前匯出的備份檔（song-player-backup.json）。";
       backupNote.classList.toggle("ok",ok);
     };
@@ -1201,9 +1584,11 @@
   $("urlInput2").value=urlInput.value;
   state.videoId=parseVideoId(urlInput.value);
   syncSpeed();
-  syncLoop(); syncAuto(); syncTrans(); renderSubs();
+  syncLoop(); syncAuto(); syncTrans(); renderSubs(); renderLibrary();
   if(lsSavedAt && textCount())
-    setStatus("<b>已還原上次的歌詞</b>（"+textCount()+" 句・已標時間 "+timedCount()+" 句）。按播放，點任一句跳唱。");
+    setStatus("<b>已還原上次的歌詞</b>（"+textCount()+" 句・已標時間 "+timedCount()+
+      " 句），已存成歌單條目"+(library.songs.length>1?"（共 "+library.songs.length+" 首）":"")+
+      "。按播放點任一句跳唱，或按「歌單」切換／新增歌曲。");
   if(state.videoId) createPlayer(state.videoId);
   else showFallback("貼上 YouTube 連結，按「載入影片」。");
   requestPersist();
@@ -1213,43 +1598,50 @@
      there; if only localStorage had data, copy it into IndexedDB now. */
   idbGet(function(err,d){
     storageInfo.idbOk=!err; updateStorageStatus();
-    if(err) return;
+    if(err){ if(lsSavedAt) save(); return; }
     var data=null;
     try{ data=(typeof d==="string")?JSON.parse(d):d; }catch(e){}
-    var idbHas=data && Array.isArray(data.lines) &&
-      data.lines.some(function(l){return l.text;});
-    if(idbHas && (data.savedAt||0)>=lsSavedAt &&
-       JSON.stringify(data.lines)!==JSON.stringify(state.lines)){
+    var idbHas=data && ((Array.isArray(data.songs) && data.songs.some(function(x){
+        return x && Array.isArray(x.lines) && x.lines.some(function(l){return l.text;}); })) ||
+      (Array.isArray(data.lines) && data.lines.some(function(l){return l.text;})));
+    if(idbHas && (data.savedAt||0)>lsSavedAt){
       var prevVideo=state.videoId;
       applySavedData(data);
       urlInput.value=state.url||EXAMPLE_URL;
       $("urlInput2").value=urlInput.value;
       state.videoId=parseVideoId(urlInput.value);
       activeIdx=-1;
-      syncSpeed(); syncLoop(); syncAuto(); syncTrans(); renderSubs();
-      setStatus("<b>已還原上次的歌詞</b>（"+textCount()+" 句・已標時間 "+timedCount()+
-        " 句，從備援儲存讀回）。按播放，點任一句跳唱。");
+      syncSpeed(); syncLoop(); syncAuto(); syncTrans();
+      renderSubs(); renderLibrary();
+      setStatus("<b>已還原歌單</b>（共 "+library.songs.length+" 首・目前 "+
+        textCount()+" 句・已標時間 "+timedCount()+
+        " 句，從備援儲存讀回）。按播放，點任一句跳唱，或按「歌單」切換。");
       if(state.videoId && state.videoId!==prevVideo) createPlayer(state.videoId);
-      try{ localStorage.setItem(STORE_KEY,JSON.stringify(data));
-        storageInfo.lsOk=true; hideStorageWarn(); }catch(e){}
+      save(); /* write the chosen copy back to both stores (v3 format) */
       updateStorageStatus();
-    }else if(lsSavedAt && textCount() && !idbHas){
-      save(); /* migrate localStorage-only data into IndexedDB */
+    }else if(lsSavedAt && (textCount() || library.songs.length)){
+      save(); /* migrate localStorage-only / v2 data into IndexedDB as v3 */
     }
   });
   /* flush both stores when leaving, so a kill doesn't lose the last mark */
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState==="hidden" && textCount()) save();
+    if(document.visibilityState==="hidden" && (textCount()||library.songs.length)) save();
   });
-  window.addEventListener("pagehide", function(){ if(textCount()) save(); });
+  window.addEventListener("pagehide", function(){
+    if(textCount()||library.songs.length) save(); });
 
   /* exposed for sandbox verification */
   window.__playerTest={parseLyrics:parseLyrics,parseVideoId:parseVideoId,
     linesToLrc:linesToLrc,state:state,fmt:fmt,applyPack:applyPack,
     setActive:setActive,renderSubs:renderSubs,applyPaste:applyPaste,
+    scrollSubsToActive:scrollSubsToActive,
+    getActiveIdx:function(){ return activeIdx; },
     embedSrc:embedSrc,EMBED_HOSTS:EMBED_HOSTS,
     save:save,idbGet:idbGet,idbDel:idbDel,backupData:backupData,
-    restoreBackup:restoreBackup,storageInfo:storageInfo,STORE_KEY:STORE_KEY};
+    restoreBackup:restoreBackup,storageInfo:storageInfo,STORE_KEY:STORE_KEY,
+    library:library,addSong:addSong,loadSong:loadSong,deleteSong:deleteSong,
+    renderLibrary:renderLibrary,syncCurrentToLibrary:syncCurrentToLibrary,
+    currentSong:currentSong};
 })();
 </script>
 </body>
