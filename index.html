@@ -179,21 +179,155 @@
   .song-entry .del.armed{background:#5a1f1a;border-color:var(--accent);color:#ffb3ab;
     font-weight:700}
   .library-empty{color:var(--muted);line-height:1.8;margin:12px 0 2px}
+
+  /* song search: the first, most prominent thing on the page */
+  .song-search{margin-bottom:12px;background:linear-gradient(180deg,#23232e,#1a1a21);
+    border:1px solid #3d3d4f;border-radius:18px;padding:18px}
+  .song-search h2{font-size:21px;margin:0 0 4px}
+  .song-search .sub{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 12px}
+  .search-row{display:flex;gap:8px;align-items:stretch}
+  .search-box{position:relative;flex:1;min-width:0}
+  .search-box input{width:100%;min-height:58px;font-size:18px;border-radius:14px;
+    padding:12px 46px 12px 16px;background:#101016;border:1px solid #45455a}
+  .search-box input::placeholder{color:#7d7d8f;font-size:16px}
+  .search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    min-height:40px;width:40px;padding:0;border:0;background:transparent;
+    color:var(--muted);font-size:18px;display:none}
+  .search-clear.show{display:block}
+  #songSearchBtn{flex:0 0 auto;min-height:58px;padding:0 30px;font-size:18px;
+    border-radius:14px}
+  .search-status{color:var(--muted);font-size:14px;line-height:1.7;margin-top:10px}
+  .search-status:empty{display:none}
+  .search-status button{min-height:38px;padding:5px 14px;font-size:14px;margin-left:6px}
+  .search-results{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .search-results:empty{display:none}
+  .result-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:10px 14px 10px 10px;min-height:72px;cursor:pointer}
+  .result-item:hover{border-color:var(--accent2)}
+  .result-item.selected{border-color:var(--accent);background:var(--active-bg)}
+  .result-item img{flex:0 0 54px;width:54px;height:54px;border-radius:10px;
+    object-fit:cover;background:#101016}
+  .result-item .r-main{flex:1;min-width:0}
+  .result-item .r-title{font-weight:700;font-size:17px;line-height:1.35;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .result-item .r-meta{color:var(--muted);font-size:13.5px;line-height:1.55;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .result-item .r-dur{flex:0 0 auto;color:var(--accent2);font-size:14px;
+    font-variant-numeric:tabular-nums;text-align:right}
+  .result-item .r-dur small{display:block;color:var(--muted);font-size:12px}
+  .selected-song{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .selected-song[hidden]{display:none}
+  .selected-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .selected-head img{width:52px;height:52px;border-radius:10px;object-fit:cover;
+    background:#101016}
+  .selected-head .s-main{flex:1;min-width:180px}
+  .selected-head .s-title{font-weight:700;font-size:19px;line-height:1.35}
+  .selected-head .s-meta{color:var(--muted);font-size:14px;line-height:1.6}
+  .selected-head .badge{background:var(--ok);color:#10231a;border-radius:999px;
+    padding:4px 12px;font-size:13px;font-weight:700;flex:0 0 auto}
+  .selected-song textarea{width:100%;min-height:96px;resize:vertical;line-height:1.7;
+    margin-top:10px}
+  .selected-song .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .selected-song .row input[type=text]{flex:1 1 220px;min-width:0}
+  /* search / flashcards / song head / word sheet */
+  .panel{margin-bottom:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px}
+  .panel[hidden]{display:none}
+  .panel h2{font-size:17px;margin:0 0 6px}
+  .panel p{color:var(--muted);font-size:14px;line-height:1.75;margin:0 0 10px}
+  .panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .panel input[type=text]{flex:1 1 180px;min-width:0}
+  .panel textarea{width:100%;min-height:96px;resize:vertical;line-height:1.7}
+  .link-cards{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .link-cards a{color:var(--text);text-decoration:none;background:var(--panel2);
+    border:1px solid var(--line);border-radius:999px;padding:9px 16px;
+    min-height:42px;display:inline-flex;align-items:center;font-size:15px}
+  .link-cards a:hover{border-color:var(--accent2)}
+  .link-cards a.yt{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .steps{color:var(--muted);font-size:14px;line-height:1.8;margin:10px 0 0;padding-left:20px}
+  .song-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    margin-bottom:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:10px 14px}
+  .song-head[hidden]{display:none}
+  .song-head .t{font-weight:700;font-size:17px}
+  .song-head .a{color:var(--muted);font-size:14px}
+  .jlpt-badge{background:#33261f;border:1px solid #6b4a26;color:#ffd9a8;
+    border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+  .jlpt-dist{color:var(--muted);font-size:13px}
+  .jlpt-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;
+    flex:1 1 140px;min-width:120px;background:var(--panel2)}
+  .jlpt-bar span{display:block;height:100%}
+  .reading-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .reading-bar button{min-height:36px;padding:5px 12px;font-size:13.5px}
+  .line .txt .tok{cursor:pointer;border-radius:5px;padding:0 1px}
+  .line .txt .tok:hover{background:#33333f}
+  .line .txt .tok.particle{color:#ff9a8f}
+  .line .txt ruby rt{font-size:.52em;color:var(--accent2)}
+  .now-line .text .tok.romaji{margin-right:.28em}
+  .flash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    gap:10px;margin-top:12px}
+  .flash-card{border:1px solid var(--line);background:var(--panel2);
+    border-radius:12px;padding:14px;cursor:pointer;min-height:104px}
+  .flash-card .w{font-size:24px;font-weight:700}
+  .flash-card .r{color:var(--accent2);font-size:14px;margin-top:2px}
+  .flash-card .m{margin-top:8px;line-height:1.6;color:#e6e6ee}
+  .flash-card .src{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.55}
+  .flash-card .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .flash-card .acts button{min-height:34px;padding:4px 12px;font-size:13px}
+  .word-sheet{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(560px,calc(100vw - 20px));z-index:40;background:#23232e;
+    border:1px solid #45455a;border-radius:16px;padding:16px 18px;
+    box-shadow:0 14px 44px rgba(0,0,0,.55);display:none}
+  .word-sheet.show{display:block}
+  .word-sheet .w{font-size:30px;font-weight:700;line-height:1.25}
+  .word-sheet .r{color:var(--accent2);font-size:16px;margin-top:2px}
+  .word-sheet .pos{color:var(--muted);font-size:13px;margin-left:8px}
+  .word-sheet .m{font-size:17px;line-height:1.65;margin-top:8px}
+  .word-sheet .src{color:var(--muted);font-size:14px;line-height:1.6;margin-top:6px}
+  .word-sheet .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .word-sheet .acts a{color:var(--text);text-decoration:none;background:var(--panel2);
+    border:1px solid var(--line);border-radius:999px;padding:8px 16px;
+    min-height:40px;display:inline-flex;align-items:center;font-size:15px}
+  .word-sheet .close{position:absolute;top:10px;right:10px;min-height:36px;
+    padding:4px 12px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:50;background:#2b2b38;border:1px solid #4c4c63;color:#fff;
+    border-radius:18px;padding:10px 14px 10px 18px;display:none;gap:12px;
+    align-items:center;width:min(520px,calc(100vw - 24px));
+    justify-content:space-between;font-size:15px;
+    box-shadow:0 10px 34px rgba(0,0,0,.5)}
+  .toast.show{display:flex}
+  .toast button{white-space:nowrap;flex:0 0 auto}
+  .trans-link{color:var(--accent2);font-size:14px}
   @media (max-width:860px){
     /* slim first screen: thin toolbar, sticky video + one control row,
        current line, then subtitles right below */
     .wrap{padding:8px 10px 24px;display:flex;flex-direction:column}
     .stage,.video-col{display:contents}
-    .topbar{order:0;flex-wrap:nowrap;margin-bottom:8px;gap:10px}
+    .topbar{order:0;flex-wrap:wrap;margin-bottom:8px;gap:6px}
     .storage-warn{order:0;margin-bottom:8px}
     .topbar .url,.topbar #loadBtn{display:none}
-    .topbar .status{order:1;flex:1;min-width:0;font-size:12px;line-height:1.45;
-      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .topbar .status{order:9;flex:1 1 100%;min-width:0;font-size:12.5px;line-height:1.5}
+    .song-search{order:0;padding:14px 12px;margin-bottom:8px}
+    .song-search h2{font-size:19px}
+    .search-box input{min-height:54px;font-size:17px;padding-left:13px}
+    #songSearchBtn{min-height:54px;padding:0 20px;font-size:17px}
+    .result-item{gap:10px;padding:9px 12px 9px 9px;min-height:66px}
+    .result-item img{flex-basis:48px;width:48px;height:48px}
+    .result-item .r-title{font-size:16px}
+    .topbar #flashBtn{order:2;flex:0 0 auto;min-height:38px;
+      padding:6px 12px;font-size:14px;white-space:nowrap}
     .topbar #libraryBtn{order:2;flex:0 0 auto;min-height:38px;padding:6px 12px;
       font-size:14px;white-space:nowrap}
     .topbar #settingsBtn{order:3;flex:0 0 auto;min-height:38px;padding:6px 12px;
       font-size:14px;white-space:nowrap}
     .library{order:0;padding:12px}
+    .panel{order:0;padding:12px}
+    .song-head{order:1;margin-bottom:8px;padding:8px 12px}
+    .word-sheet{padding:14px}
     .song-entry .song-title,.song-entry .song-artist{flex:1 1 100%}
     .video-box{order:1;position:sticky;top:8px;z-index:6}
     .controls.main{order:2;position:sticky;z-index:6;background:var(--bg);
@@ -239,14 +373,59 @@
 <body>
 <div class="wrap">
 
+  <section class="song-search" id="searchPanel" aria-label="搜尋歌曲">
+    <h2>搜尋歌曲</h2>
+    <p class="sub">輸入歌名（可加歌手）就會即時出現結果，點一首直接帶入歌名、歌手、專輯、時長，並備好 YouTube 與歌詞來源連結。</p>
+    <div class="search-row">
+      <div class="search-box">
+        <input id="songSearchInput" type="text" inputmode="search" enterkeyhint="search"
+          autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="例：夜に駆ける YOASOBI"
+          aria-label="搜尋歌名，可加歌手">
+        <button class="search-clear" id="searchClearBtn" type="button" aria-label="清除搜尋">✕</button>
+      </div>
+      <button class="primary" id="songSearchBtn" type="button">搜尋</button>
+    </div>
+    <div class="search-status" id="searchStatus" role="status" aria-live="polite"></div>
+
+    <div class="selected-song" id="selectedSong" hidden>
+      <div class="selected-head">
+        <img id="selectedArtwork" alt="" hidden>
+        <div class="s-main">
+          <div class="s-title" id="selectedTitle"></div>
+          <div class="s-meta" id="selectedMeta"></div>
+        </div>
+        <span class="badge">已帶入</span>
+      </div>
+      <div class="link-cards" id="searchLinks"></div>
+      <ol class="steps">
+        <li>點「YouTube 搜尋」找官方影片，把連結貼到下方欄位，貼上即載入原唱。</li>
+        <li>點任一歌詞來源，複製整首歌詞（有時間軸的 LRC 最好，純歌詞也可以）。</li>
+        <li>回來按「從剪貼簿貼上歌詞」或直接貼進下方框框，自動解析讀音、時間軸與 JLPT 級別。</li>
+      </ol>
+      <div class="row">
+        <input id="quickYt" type="text" inputmode="url" placeholder="貼上 YouTube 連結，貼上即載入" aria-label="YouTube 連結（快速）">
+      </div>
+      <div class="row">
+        <button class="primary" id="clipPasteBtn" type="button">從剪貼簿貼上歌詞，自動解析</button>
+        <button id="quickApplyBtn" type="button">解析下方內容</button>
+        <span class="note" id="searchNote" role="status" style="color:var(--muted);font-size:13.5px"></span>
+      </div>
+      <textarea id="quickPaste" placeholder="或在這裡長按貼上歌詞／LRC／解析包，貼上即自動解析…" aria-label="快速貼上歌詞"></textarea>
+    </div>
+
+    <div class="search-results" id="searchResults" role="list" aria-label="搜尋結果"></div>
+  </section>
+
   <div class="topbar">
     <input class="url" id="urlInput" type="text" inputmode="url"
       placeholder="貼上 YouTube 連結（例：https://youtu.be/…）"
       aria-label="YouTube 連結">
     <button class="primary" id="loadBtn" type="button">載入影片</button>
     <button id="libraryBtn" type="button" aria-expanded="false">歌單</button>
+    <button id="flashBtn" type="button" aria-expanded="false">閃卡</button>
     <button id="settingsBtn" type="button">貼歌詞／設定</button>
-    <div class="status" id="status">貼上影片連結與歌詞後，點任一句字幕就會從那一句開始唱。</div>
+    <div class="status" id="status">在上方搜尋歌名、點結果帶入，再貼上歌詞；播放後點任一句字幕就會從那一句開始唱。</div>
   </div>
   <div class="storage-warn" id="storageWarn" role="alert"></div>
 
@@ -258,6 +437,27 @@
     </div>
     <div class="song-list" id="songList"></div>
   </section>
+
+
+  <section class="panel" id="flashPanel" hidden aria-label="生詞閃卡">
+    <h2>生詞閃卡 <span id="flashCount" style="color:var(--muted);font-size:14px"></span></h2>
+    <p>點歌詞裡的字查詞後按「存閃卡」就會收進這裡。點卡片翻面看意思，匯出 TSV 可匯入 Anki。</p>
+    <div class="row" style="margin-top:0">
+      <button id="exportFlashBtn" type="button">匯出閃卡 TSV（Anki）</button>
+      <button class="danger" id="clearFlashBtn" type="button">清除閃卡</button>
+      <span class="note" id="flashNote" role="status" style="color:var(--muted);font-size:13.5px"></span>
+    </div>
+    <div class="flash-grid" id="flashGrid"></div>
+  </section>
+
+  <div class="song-head" id="songHead" hidden>
+    <span class="t" id="songHeadTitle"></span>
+    <span class="a" id="songHeadArtist"></span>
+    <span class="a" id="songHeadMeta"></span>
+    <span class="jlpt-badge" id="jlptBadge" hidden></span>
+    <span class="jlpt-bar" id="jlptBar" hidden aria-hidden="true"></span>
+    <span class="jlpt-dist" id="jlptDist"></span>
+  </div>
 
   <div class="stage">
     <div class="video-col">
@@ -303,7 +503,14 @@
       <div class="subs-head">
         <span class="title">字幕</span>
         <span id="subsCount" style="color:var(--muted);font-size:13px"></span>
-        <button id="transBtn" type="button" class="on" aria-pressed="true">顯示翻譯</button>
+        <span class="reading-bar" role="group" aria-label="讀音顯示">
+        <button type="button" data-reading="orig">原文</button>
+        <button type="button" data-reading="hira">平假名</button>
+        <button type="button" data-reading="kata">片假名</button>
+        <button type="button" data-reading="romaji">羅馬音</button>
+      </span>
+      <button id="transBtn" type="button" class="on" aria-pressed="true">繁中翻譯</button>
+      <button id="autoTransBtn" type="button" title="把歌詞送到 MyMemory 免費翻譯服務取得繁中翻譯">自動翻譯</button>
         <button id="autoScrollBtn" type="button" class="on" aria-pressed="true">自動捲動</button>
       </div>
       <div class="subs" id="subs"></div>
@@ -324,7 +531,7 @@
     <p>在單字庫歌曲頁按「複製解析包」，回到這裡長按下方框框貼上，再按「套用」——
        字幕、讀音、翻譯與文法就會出現。也可以貼 LRC 或純歌詞。
        貼好的內容會雙重存在這台裝置裡（localStorage＋IndexedDB），下次開啟自動還原，不用重貼。
-       要加新歌先按上方「歌單 → ＋ 新增歌曲」再貼，就不會覆蓋舊歌；貼上不同影片的解析包也會自動存成新條目。</p>
+       要加新歌先在最上方搜尋歌名點結果再貼，就不會覆蓋舊歌；貼上不同影片的解析包也會自動存成新條目。</p>
     <textarea id="pasteInput" placeholder="在這裡長按貼上，三種都可以：&#10;・單字庫複製的解析包 JSON（含讀音、翻譯、重點單字、文法）&#10;・LRC 歌詞（[01:23.45]歌詞，時間自動對齊）&#10;・純歌詞（一句一行，之後邊播邊按「標記」對時間）"></textarea>
     <div class="row">
       <button class="primary" id="applyBtn" type="button">套用</button>
@@ -355,6 +562,21 @@
   </section>
 </div>
 
+<div class="word-sheet" id="wordSheet" role="dialog" aria-label="生詞卡">
+  <button class="close" id="wordClose" type="button" aria-label="關閉生詞卡">✕</button>
+  <div class="w" id="wordSurface"></div>
+  <div><span class="r" id="wordReading"></span><span class="pos" id="wordPos"></span></div>
+  <div class="m" id="wordMeaning"></div>
+  <div class="src" id="wordSrc"></div>
+  <div class="acts">
+    <button class="primary" id="wordSpeak" type="button">🔊 聽發音</button>
+    <button id="wordSave" type="button">存閃卡</button>
+    <a id="wordJisho" href="#" target="_blank" rel="noopener">Jisho 查詞 ↗</a>
+    <a id="wordTrans" href="#" target="_blank" rel="noopener">翻譯 ↗</a>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastUndo" type="button">取消</button></div>
+
 <script>
 (function(){
   "use strict";
@@ -369,9 +591,11 @@
     loop: false,
     autoScroll: true,
     showTrans: true,
-    title: "", artist: ""
+    readingMode: "orig",
+    title: "", artist: "", album: "", durationMs: 0, artwork: ""
   };
   var library = { songs: [], currentId: null };
+  var flashcards = [];
   var player = null, playerReady = false, apiReady = false, pendingVideoId = "";
   var activeIdx = -1, playing = false, loadTimer = null;
 
@@ -451,7 +675,9 @@
     if(vid && !url) url="https://youtu.be/"+vid;
     return { id:String(raw.id||makeId()),
       title:String(raw.title||"")||"未命名歌曲",
-      artist:String(raw.artist||""), url:url, videoId:vid||"",
+      artist:String(raw.artist||""), album:String(raw.album||""),
+      durationMs:Number(raw.durationMs)||0, artwork:String(raw.artwork||""),
+      url:url, videoId:vid||"",
       lines:Array.isArray(raw.lines)?raw.lines:[],
       createdAt:raw.createdAt||Date.now(),
       updatedAt:raw.updatedAt||raw.createdAt||Date.now(),
@@ -474,18 +700,23 @@
     if(!song){
       if(!textCount()) return null;
       song={ id:makeId(), title:state.title||"未命名歌曲",
-        artist:state.artist||"", url:state.url||"",
+        artist:state.artist||"", album:state.album||"",
+        durationMs:state.durationMs||0, artwork:state.artwork||"",
+        url:state.url||"",
         videoId:parseVideoId(state.url), lines:state.lines,
         createdAt:Date.now(), updatedAt:Date.now(), lastOpenedAt:Date.now() };
       library.songs.push(song); library.currentId=song.id;
       return song;
     }
-    var before=JSON.stringify([song.title,song.artist,song.url,song.lines]);
+    var before=JSON.stringify([song.title,song.artist,song.album,
+      song.durationMs,song.artwork,song.url,song.lines]);
     song.title=state.title||song.title||"未命名歌曲";
-    song.artist=state.artist||"";
+    song.artist=state.artist||""; song.album=state.album||"";
+    song.durationMs=state.durationMs||0; song.artwork=state.artwork||"";
     song.url=state.url||""; song.videoId=parseVideoId(state.url);
     song.lines=state.lines;
-    if(JSON.stringify([song.title,song.artist,song.url,song.lines])!==before)
+    if(JSON.stringify([song.title,song.artist,song.album,song.durationMs,
+        song.artwork,song.url,song.lines])!==before)
       song.updatedAt=Date.now();
     return song;
   }
@@ -496,7 +727,10 @@
       songs:JSON.parse(JSON.stringify(library.songs)),
       url:state.url, lines:state.lines,
       speed:state.speed, loop:state.loop, autoScroll:state.autoScroll,
-      showTrans:state.showTrans, title:state.title, artist:state.artist};
+      showTrans:state.showTrans, readingMode:state.readingMode,
+      flashcards:JSON.parse(JSON.stringify(flashcards)),
+      title:state.title, artist:state.artist, album:state.album,
+      durationMs:state.durationMs, artwork:state.artwork};
   }
   function applySavedData(d){
     if(!d) return false;
@@ -504,6 +738,10 @@
     state.loop = !!d.loop;
     state.autoScroll = d.autoScroll !== false;
     state.showTrans = d.showTrans !== false;
+    if(["orig","hira","kata","romaji"].indexOf(d.readingMode)>=0)
+      state.readingMode=d.readingMode;
+    if(Array.isArray(d.flashcards))
+      flashcards=d.flashcards.filter(function(f){return f&&f.word;});
     if(Array.isArray(d.songs)){
       library.songs=d.songs.map(sanitizeSong).filter(Boolean);
       library.currentId=null;
@@ -520,17 +758,20 @@
       library.songs=legacy?[legacy]:[];
       library.currentId=legacy?legacy.id:null;
     }else{
-      library.songs=[]; library.currentId=null;
+      library.songs=[]; library.currentId=null; flashcards=[]; renderFlash();
     }
     var song=currentSong();
     if(song){
       state.url=song.url||EXAMPLE_URL; state.lines=song.lines||[];
       state.title=song.title==="未命名歌曲"?"":song.title;
-      state.artist=song.artist||"";
+      state.artist=song.artist||""; state.album=song.album||"";
+      state.durationMs=song.durationMs||0; state.artwork=song.artwork||"";
     }else{
       state.url=d.url||EXAMPLE_URL;
       state.lines=Array.isArray(d.lines)?d.lines:[];
       state.title=d.title||""; state.artist=d.artist||"";
+      state.album=d.album||""; state.durationMs=d.durationMs||0;
+      state.artwork=d.artwork||"";
     }
     return true;
   }
@@ -659,6 +900,7 @@
   function noteOk(msg){ pasteNote.textContent=msg; pasteNote.classList.add("ok"); }
   function noteErr(msg){ pasteNote.textContent=msg; pasteNote.classList.remove("ok"); }
   function afterApply(){
+    ensureTokens();
     /* on phones, close settings and jump back to video + subtitles */
     if(window.matchMedia("(max-width:860px)").matches){
       settings.hidden=true;
@@ -667,6 +909,303 @@
   }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+
+  /* ---------- Japanese reading / dictionary / JLPT ----------
+     Readings come from the analysis pack when present; otherwise a local
+     fallback segmenter + built-in JLPT dictionary gives instant readings,
+     and kuromoji (CDN morphological analyzer) upgrades them in the
+     background. Nothing here fetches lyrics. */
+  var DICT_DATA = "私|わたし|我|5\n僕|ぼく|我（男性）|5\n君|きみ|你|5\nあなた|あなた|你|5\n今日|きょう|今天|5\n明日|あした|明天|5\n昨日|きのう|昨天|5\n朝|あさ|早上|5\n夜|よる|夜晚|5\n昼|ひる|中午|5\n晩|ばん|晚上|5\n今|いま|現在|5\n時間|じかん|時間|5\n人|ひと|人|5\n男|おとこ|男人|5\n女|おんな|女人|5\n子供|こども|小孩|5\n友達|ともだち|朋友|5\n家|いえ|家|5\n学校|がっこう|學校|5\n先生|せんせい|老師|5\n学生|がくせい|學生|5\n本|ほん|書|5\n歌|うた|歌|5\n音楽|おんがく|音樂|5\n映画|えいが|電影|5\n写真|しゃしん|照片|5\n電話|でんわ|電話|5\n車|くるま|車|5\n電車|でんしゃ|電車|5\n駅|えき|車站|5\n道|みち|路|5\n町|まち|城鎮|5\n国|くに|國家|5\n山|やま|山|5\n川|かわ|河|5\n海|うみ|海|5\n空|そら|天空|5\n雨|あめ|雨|5\n雪|ゆき|雪|5\n風|かぜ|風|5\n花|はな|花|5\n木|き|樹|5\n犬|いぬ|狗|5\n猫|ねこ|貓|5\n鳥|とり|鳥|5\n魚|さかな|魚|5\n水|みず|水|5\nご飯|ごはん|飯|5\nお茶|おちゃ|茶|5\n手|て|手|5\n足|あし|腳|5\n目|め|眼睛|5\n耳|みみ|耳朵|5\n口|くち|嘴|5\n頭|あたま|頭|5\n心|こころ|心|5\n体|からだ|身體|5\n力|ちから|力量|5\n声|こえ|聲音|5\n言葉|ことば|話語|5\n名前|なまえ|名字|5\n場所|ばしょ|地方|5\n部屋|へや|房間|5\n行く|いく|去|5\n来る|くる|來|5\n帰る|かえる|回去|5\n見る|みる|看|5\n聞く|きく|聽／問|5\n話す|はなす|說話|5\n読む|よむ|讀|5\n書く|かく|寫|5\n買う|かう|買|5\n食べる|たべる|吃|5\n飲む|のむ|喝|5\n会う|あう|見面|5\n知る|しる|知道|5\n思う|おもう|想／認為|5\nする|する|做|5\nある|ある|有（物）|5\nいる|いる|有（人）|5\nなる|なる|變成|5\n出る|でる|出去|5\n入る|はいる|進入|5\n立つ|たつ|站|5\n座る|すわる|坐|5\n寝る|ねる|睡|5\n起きる|おきる|起床|5\n働く|はたらく|工作|5\n遊ぶ|あそぶ|玩|5\n笑う|わらう|笑|5\n泣く|なく|哭|5\n歌う|うたう|唱歌|5\n踊る|おどる|跳舞|5\n走る|はしる|跑|5\n歩く|あるく|走路|5\n止まる|とまる|停下|5\n始まる|はじまる|開始|5\n終わる|おわる|結束|5\n分かる|わかる|懂|5\nできる|できる|能夠|5\n好き|すき|喜歡|5\n大好き|だいすき|非常喜歡|5\n嫌い|きらい|討厭|5\n大きい|おおきい|大|5\n小さい|ちいさい|小|5\n新しい|あたらしい|新|5\n古い|ふるい|舊|5\n高い|たかい|高／貴|5\n安い|やすい|便宜|5\n早い|はやい|早／快|5\n遅い|おそい|慢／晚|5\n近い|ちかい|近|5\n遠い|とおい|遠|5\n明るい|あかるい|明亮|5\n暗い|くらい|暗|5\n暑い|あつい|熱|5\n寒い|さむい|冷|5\n冷たい|つめたい|冰涼|5\n暖かい|あたたかい|溫暖|5\n強い|つよい|強|5\n弱い|よわい|弱|5\n嬉しい|うれしい|開心|5\n悲しい|かなしい|悲傷|5\n楽しい|たのしい|快樂|5\n忙しい|いそがしい|忙|5\n難しい|むずかしい|難|5\n優しい|やさしい|溫柔|5\n美味しい|おいしい|好吃|5\n欲しい|ほしい|想要|5\n一人|ひとり|一個人|5\n二人|ふたり|兩個人|5\nみんな|みんな|大家|5\n全部|ぜんぶ|全部|5\n少し|すこし|一點|5\nたくさん|たくさん|很多|5\nいつも|いつも|總是|5\n時々|ときどき|有時|5\nまだ|まだ|還|5\nもう|もう|已經|5\nずっと|ずっと|一直|5\nきっと|きっと|一定|5\nたぶん|たぶん|大概|5\n本当に|ほんとうに|真的|5\n一緒|いっしょ|一起|5\nありがとう|ありがとう|謝謝|5\nごめん|ごめん|對不起|5\nさようなら|さようなら|再見|5\nおはよう|おはよう|早安|5\n世界|せかい|世界|4\n未来|みらい|未來|4\n過去|かこ|過去|4\n夢|ゆめ|夢|4\n希望|きぼう|希望|4\n約束|やくそく|約定|4\n思い出|おもいで|回憶|4\n気持ち|きもち|心情|4\n涙|なみだ|眼淚|4\n笑顔|えがお|笑臉|4\n幸せ|しあわせ|幸福|4\n自由|じゆう|自由|4\n平和|へいわ|和平|4\n命|いのち|生命|4\n星|ほし|星星|4\n月|つき|月亮|4\n太陽|たいよう|太陽|4\n光|ひかり|光|4\n影|かげ|影子|4\n闇|やみ|黑暗|4\n春|はる|春天|4\n夏|なつ|夏天|4\n秋|あき|秋天|4\n冬|ふゆ|冬天|4\n季節|きせつ|季節|4\n天気|てんき|天氣|4\n雲|くも|雲|4\n桜|さくら|櫻花|4\n景色|けしき|景色|4\n自然|しぜん|自然|4\n旅行|りょこう|旅行|4\n仕事|しごと|工作|4\n勉強|べんきょう|學習|4\n試験|しけん|考試|4\n問題|もんだい|問題|4\n答え|こたえ|答案|4\n理由|りゆう|理由|4\n方法|ほうほう|方法|4\n意味|いみ|意思|4\n関係|かんけい|關係|4\n大切|たいせつ|珍貴|4\n大事|だいじ|重要|4\n必要|ひつよう|必要|4\n簡単|かんたん|簡單|4\n複雑|ふくざつ|複雜|4\n安全|あんぜん|安全|4\n危険|きけん|危險|4\n有名|ゆうめい|有名|4\n元気|げんき|精神好|4\n静か|しずか|安靜|4\n賑やか|にぎやか|熱鬧|4\n綺麗|きれい|美麗／乾淨|4\n素敵|すてき|美好|4\n寂しい|さびしい|寂寞|4\n恥ずかしい|はずかしい|害羞|4\n眠い|ねむい|想睡|4\n痛い|いたい|痛|4\n怖い|こわい|可怕|4\nすごい|すごい|厲害|4\n素晴らしい|すばらしい|精彩|4\n頑張る|がんばる|努力|4\n探す|さがす|尋找|4\n見つける|みつける|找到|4\n忘れる|わすれる|忘記|4\n覚える|おぼえる|記住|4\n教える|おしえる|教|4\n習う|ならう|學習|4\n選ぶ|えらぶ|選擇|4\n決める|きめる|決定|4\n変わる|かわる|改變|4\n続く|つづく|持續|4\n届く|とどく|送達|4\n届ける|とどける|送到|4\n渡す|わたす|交給|4\n受ける|うける|接受|4\n送る|おくる|寄送|4\n返す|かえす|歸還|4\n拾う|ひろう|撿|4\n捨てる|すてる|丟棄|4\n壊れる|こわれる|壞掉|4\n直す|なおす|修理／改正|4\n開く|あく|打開|4\n閉まる|しまる|關上|4\n消える|きえる|消失|4\n現れる|あらわれる|出現|4\n残る|のこる|留下|4\n増える|ふえる|增加|4\n減る|へる|減少|4\n上がる|あがる|上升|4\n下がる|さがる|下降|4\n進む|すすむ|前進|4\n戻る|もどる|返回|4\n逃げる|にげる|逃跑|4\n追う|おう|追|4\n捕まえる|つかまえる|抓住|4\n守る|まもる|守護|4\n戦う|たたかう|戰鬥|4\n勝つ|かつ|贏|4\n負ける|まける|輸|4\n信じる|しんじる|相信|4\n疑う|うたがう|懷疑|4\n願う|ねがう|祈願|4\n祈る|いのる|祈禱|4\n感じる|かんじる|感覺|4\n考える|かんがえる|思考|4\n思い出す|おもいだす|想起|4\n気づく|きづく|發現|4\n驚く|おどろく|驚訝|4\n怒る|おこる|生氣|4\n困る|こまる|困擾|4\n悩む|なやむ|煩惱|4\n疲れる|つかれる|累|4\n休む|やすむ|休息|4\n生きる|いきる|活著|4\n死ぬ|しぬ|死|4\n生まれる|うまれる|出生|4\n育つ|そだつ|成長|4\n愛する|あいする|愛|4\n抱く|だく|擁抱|4\n手紙|てがみ|信|4\n贈り物|おくりもの|禮物|4\n指輪|ゆびわ|戒指|4\n運命|うんめい|命運|3\n奇跡|きせき|奇蹟|3\n永遠|えいえん|永遠|3\n瞬間|しゅんかん|瞬間|3\n記憶|きおく|記憶|3\n記録|きろく|紀錄|3\n感情|かんじょう|感情|3\n感動|かんどう|感動|3\n感謝|かんしゃ|感謝|3\n後悔|こうかい|後悔|3\n勇気|ゆうき|勇氣|3\n自信|じしん|自信|3\n努力|どりょく|努力|3\n成功|せいこう|成功|3\n失敗|しっぱい|失敗|3\n挑戦|ちょうせん|挑戰|3\n目標|もくひょう|目標|3\n理想|りそう|理想|3\n現実|げんじつ|現實|3\n幻想|げんそう|幻想|3\n存在|そんざい|存在|3\n価値|かち|價值|3\n影響|えいきょう|影響|3\n結果|けっか|結果|3\n原因|げんいん|原因|3\n変化|へんか|變化|3\n成長|せいちょう|成長|3\n発展|はってん|發展|3\n社会|しゃかい|社會|3\n文化|ぶんか|文化|3\n歴史|れきし|歷史|3\n伝統|でんとう|傳統|3\n環境|かんきょう|環境|3\n地球|ちきゅう|地球|3\n宇宙|うちゅう|宇宙|3\n生命|せいめい|生命|3\n人生|じんせい|人生|3\n青春|せいしゅん|青春|3\n恋愛|れんあい|戀愛|3\n恋|こい|戀愛|3\n愛|あい|愛|3\n友情|ゆうじょう|友情|3\n家族|かぞく|家人|3\n両親|りょうしん|雙親|3\n兄弟|きょうだい|兄弟姊妹|3\n彼女|かのじょ|她／女友|3\n彼氏|かれし|男友|3\n彼|かれ|他|3\n距離|きょり|距離|3\n速度|そくど|速度|3\n方向|ほうこう|方向|3\n風景|ふうけい|風景|3\n夕日|ゆうひ|夕陽|3\n朝日|あさひ|朝陽|3\n星空|ほしぞら|星空|3\n鼓動|こどう|心跳|3\n呼吸|こきゅう|呼吸|3\n体温|たいおん|體溫|3\n視線|しせん|視線|3\n表情|ひょうじょう|表情|3\n仕草|しぐさ|動作|3\n匂い|におい|氣味|3\n味|あじ|味道|3\n色|いろ|顏色|3\n形|かたち|形狀|3\n音|おと|聲音|3\n響き|ひびき|回響|3\n旋律|せんりつ|旋律|3\n歌詞|かし|歌詞|3\n舞台|ぶたい|舞台|3\n観客|かんきゃく|觀眾|3\n拍手|はくしゅ|掌聲|3\n震える|ふるえる|顫抖|3\n揺れる|ゆれる|搖晃|3\n燃える|もえる|燃燒|3\n輝く|かがやく|閃耀|3\n光る|ひかる|發光|3\n照らす|てらす|照亮|3\n包む|つつむ|包覆|3\n抱きしめる|だきしめる|緊抱|3\n離れる|はなれる|分離|3\n離す|はなす|放開|3\n結ぶ|むすぶ|結合|3\n繋ぐ|つなぐ|連結|3\n触れる|ふれる|觸碰|3\n撫でる|なでる|撫摸|3\n見つめる|みつめる|凝視|3\n眺める|ながめる|眺望|3\n叫ぶ|さけぶ|呼喊|3\n囁く|ささやく|低語|3\n響く|ひびく|響起|3\n奏でる|かなでる|演奏|3\n刻む|きざむ|刻下|3\n描く|えがく|描繪|3\n映る|うつる|映照|3\n漂う|ただよう|漂浮|3\n沈む|しずむ|沉沒|3\n浮かぶ|うかぶ|浮現|3\n溶ける|とける|融化|3\n凍る|こおる|結冰|3\n濡れる|ぬれる|淋濕|3\n乾く|かわく|變乾|3\n咲く|さく|綻放|3\n散る|ちる|凋落|3\n実る|みのる|結果實|3\n枯れる|かれる|枯萎|3\n芽生える|めばえる|萌芽|3\n羽ばたく|はばたく|振翅|3\n駆ける|かける|奔跑|3\n飛ぶ|とぶ|飛|3\n跳ぶ|とぶ|跳|3\n泳ぐ|およぐ|游泳|3\n潜る|もぐる|潛入|3\n登る|のぼる|登上|3\n降りる|おりる|下降|3\n越える|こえる|跨越|3\n渡る|わたる|渡過|3\n辿る|たどる|沿著走|3\n迷う|まよう|迷路／猶豫|3\n彷徨う|さまよう|徘徊|3\n立ち止まる|たちどまる|停下腳步|3\n振り返る|ふりかえる|回頭|3\n見上げる|みあげる|仰望|3\n見下ろす|みおろす|俯瞰|3\n儚い|はかない|虛幻短暫|2\n切ない|せつない|難受|2\n愛しい|いとしい|惹人憐愛|2\n眩しい|まぶしい|耀眼|2\n懐かしい|なつかしい|懷念|2\n苦しい|くるしい|痛苦|2\n辛い|つらい|辛苦|2\n悔しい|くやしい|不甘心|2\n恐ろしい|おそろしい|可怕|2\n激しい|はげしい|激烈|2\n静寂|せいじゃく|靜寂|2\n孤独|こどく|孤獨|2\n憂鬱|ゆううつ|憂鬱|2\n焦燥|しょうそう|焦躁|2\n衝動|しょうどう|衝動|2\n本能|ほんのう|本能|2\n理性|りせい|理性|2\n意識|いしき|意識|2\n無意識|むいしき|無意識|2\n境界|きょうかい|界線|2\n限界|げんかい|極限|2\n可能性|かのうせい|可能性|2\n必然|ひつぜん|必然|2\n偶然|ぐうぜん|偶然|2\n宿命|しゅくめい|宿命|2\n輪廻|りんね|輪迴|2\n刹那|せつな|剎那|2\n悠久|ゆうきゅう|悠久|2\n遥か|はるか|遙遠|2\n彼方|かなた|遠方|2\n深淵|しんえん|深淵|2\n奈落|ならく|深淵／地獄|2\n救済|きゅうさい|救贖|2\n贖罪|しょくざい|贖罪|2\n罪|つみ|罪|2\n罰|ばつ|懲罰|2\n嘘|うそ|謊言|2\n真実|しんじつ|真實|2\n偽り|いつわり|虛假|2\n仮面|かめん|面具|2\n素顔|すがお|真面目|2\n傷|きず|傷口|2\n痕|あと|痕跡|2\n傷跡|きずあと|疤痕|2\n痛み|いたみ|痛楚|2\n苦しみ|くるしみ|痛苦|2\n悲しみ|かなしみ|悲傷|2\n喜び|よろこび|喜悅|2\n怒り|いかり|憤怒|2\n恐れ|おそれ|恐懼|2\n憎しみ|にくしみ|憎恨|2\n嫉妬|しっと|嫉妒|2\n羨望|せんぼう|羨慕|2\n憧れ|あこがれ|憧憬|2\n渇望|かつぼう|渴望|2\n執着|しゅうちゃく|執著|2\n未練|みれん|留戀|2\n決意|けつい|決心|2\n覚悟|かくご|覺悟|2\n誓い|ちかい|誓言|2\n祈り|いのり|祈禱|2\n願い|ねがい|願望|2\n望み|のぞみ|希望|2\n夢幻|むげん|夢幻|2\n幻|まぼろし|幻影|2\n残像|ざんぞう|殘像|2\n残響|ざんきょう|餘音|2\n鼓膜|こまく|鼓膜|2\n脈拍|みゃくはく|脈搏|2\n血流|けつりゅう|血流|2\n細胞|さいぼう|細胞|2\n神経|しんけい|神經|2\n衝撃|しょうげき|衝擊|2\n爆発|ばくはつ|爆炸|2\n炎|ほのお|火焰|2\n灰|はい|灰燼|2\n煙|けむり|煙|2\n霧|きり|霧|2\n霞|かすみ|霞|2\n雫|しずく|水滴|2\n波|なみ|波浪|2\n潮|しお|潮汐|2\n渦|うず|漩渦|2\n嵐|あらし|暴風雨|2\n雷|かみなり|雷|2\n稲妻|いなずま|閃電|2\n虹|にじ|彩虹|2\n夕焼け|ゆうやけ|晚霞|2\n朝焼け|あさやけ|朝霞|2\n黄昏|たそがれ|黃昏|2\n暁|あかつき|黎明|2\n夜明け|よあけ|天亮|2\n真夜中|まよなか|深夜|2\n宵闇|よいやみ|夜幕|2\n月明かり|つきあかり|月光|2\n星屑|ほしくず|星塵|2\n銀河|ぎんが|銀河|2\n流星|りゅうせい|流星|2\n彗星|すいせい|彗星|2\n寂寥|せきりょう|寂寥|1\n慟哭|どうこく|痛哭|1\n嗚咽|おえつ|嗚咽|1\n嘆息|たんそく|嘆息|1\n慟|どう|悲痛|1";
+  var PARTICLES = {
+    "は":"主題標記（讀 wa）","が":"主語標記","を":"受詞標記（讀 o）","に":"方向／時間／對象",
+    "へ":"方向（讀 e）","で":"場所／手段","と":"和／引用","も":"也","の":"的／名詞化",
+    "から":"從／因為","まで":"到（為止）","より":"比（比較）","だけ":"只有","しか":"只有（接否定）",
+    "ばかり":"淨是","ほど":"程度","くらい":"大約","ぐらい":"大約","など":"等等","か":"嗎／或",
+    "ね":"呢（求認同）","よ":"喔（告知）","な":"禁止／感嘆","さ":"啦","けど":"但是","けれど":"但是",
+    "のに":"明明卻","ながら":"一邊…一邊","たら":"如果／之後","れば":"如果","なら":"如果是",
+    "ても":"即使","でも":"即使／但是","し":"而且","たり":"…啦…啦","たい":"想（做）",
+    "ない":"不／沒有","なかった":"沒有（過去）","ます":"禮貌形","ました":"禮貌過去",
+    "ません":"禮貌否定","れる":"被／能","られる":"被／能","せる":"使（讓）","させる":"使（讓）",
+    "ている":"正在／狀態","てしまう":"不小心做完","ていく":"漸漸…去","てくる":"漸漸…來",
+    "てあげる":"為對方做","てくれる":"對方為我做","てもらう":"請對方做","てほしい":"希望對方做",
+    "なければならない":"必須","かもしれない":"也許","はず":"應該（推測）","わけ":"道理／難怪",
+    "こと":"事情／名詞化","もの":"東西／感慨","ところ":"地方／正要","ため":"為了／因為",
+    "よう":"樣子／像","みたい":"像","らしい":"似乎","そう":"好像","すぎる":"太過",
+    "やすい":"容易","にくい":"難","がち":"容易傾向","っぽい":"帶有…感","んだ":"是…的（說明）",
+    "のだ":"是…的（說明）","だろう":"大概吧","でしょう":"大概吧（禮貌）","じゃない":"不是",
+    "ではない":"不是","だった":"曾經是","でした":"曾經是（禮貌）","です":"是（禮貌）",
+    "だ":"是","である":"是（書面）","う":"意志形／推量","よう":"意志形","まい":"不會／不要"
+  };
+  var DICT={}, DICT_BY_FIRST={};
+  DICT_DATA.split("\n").forEach(function(row){
+    var a=row.split("|"); if(a.length<4) return;
+    var e={word:a[0],reading:a[1],meaning:a[2],level:parseInt(a[3],10)};
+    DICT[e.word]=e;
+    (DICT_BY_FIRST[e.word.charAt(0)]=DICT_BY_FIRST[e.word.charAt(0)]||[]).push(e);
+  });
+  Object.keys(DICT_BY_FIRST).forEach(function(k){
+    DICT_BY_FIRST[k].sort(function(a,b){return b.word.length-a.word.length;}); });
+  var PARTICLE_KEYS=Object.keys(PARTICLES).sort(function(a,b){return b.length-a.length;});
+
+  function kataToHira(str){
+    return String(str||"").replace(/[\u30a1-\u30f6]/g,function(c){
+      return String.fromCharCode(c.charCodeAt(0)-0x60); });
+  }
+  function hiraToKata(str){
+    return String(str||"").replace(/[\u3041-\u3096]/g,function(c){
+      return String.fromCharCode(c.charCodeAt(0)+0x60); });
+  }
+  var ROMAJI={"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko",
+    "さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to",
+    "な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+    "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri",
+    "る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"wo","ん":"n","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go",
+    "ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+    "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po",
+    "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","ゎ":"wa","ゐ":"i","ゑ":"e",
+    "きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho",
+    "にゃ":"nya","にゅ":"nyu","にょ":"nyo","ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+    "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo","じゃ":"ja","じゅ":"ju","じょ":"jo",
+    "ぢゃ":"ja","ぢゅ":"ju","ぢょ":"jo","びゃ":"bya","びゅ":"byu","びょ":"byo","ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo",
+    "ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo","うぃ":"wi","うぇ":"we","うぉ":"wo","ゔぁ":"va","ゔぃ":"vi","ゔ":"vu","ゔぇ":"ve","ゔぉ":"vo",
+    "てぃ":"ti","でぃ":"di","とぅ":"tu","どぅ":"du","しぇ":"she","ちぇ":"che","じぇ":"je","つぁ":"tsa","つぃ":"tsi","つぇ":"tse","つぉ":"tso"};
+  function kanaToRomaji(str){
+    var s=kataToHira(String(str||"")), out="", i=0;
+    while(i<s.length){
+      var c=s.charAt(i);
+      if(c==="っ"){
+        var nxt=ROMAJI[s.substr(i+1,2)]||ROMAJI[s.charAt(i+1)]||"";
+        out+= nxt ? (nxt.indexOf("ch")===0 ? "t" : nxt.charAt(0)) : "";
+        i++; continue;
+      }
+      if(c==="ー"){ var v=out.match(/[aiueo](?!.*[aiueo])/); if(v) out+=v[0]; i++; continue; }
+      if(c==="ん"){
+        var after=s.charAt(i+1);
+        out+= (/[あいうえおやゆよなにぬねの]/.test(after) ? "n'" : "n"); i++; continue;
+      }
+      var two=s.substr(i,2);
+      if(ROMAJI[two]){ out+=ROMAJI[two]; i+=2; continue; }
+      if(ROMAJI[c]){ out+=ROMAJI[c]; i++; continue; }
+      out+=c; i++;
+    }
+    return out;
+  }
+  function tokenReadingHira(tok){
+    if(tok.reading) return kataToHira(tok.reading);
+    var d=DICT[tok.basic||tok.surface]||DICT[tok.surface];
+    if(d && (tok.surface===d.word)) return d.reading;
+    return kataToHira(tok.surface||"");
+  }
+  function tokenRomaji(tok){
+    if(tok.surface==="は" && isParticle(tok)) return "wa";
+    if(tok.surface==="へ" && isParticle(tok)) return "e";
+    if(tok.surface==="を") return "o";
+    return kanaToRomaji(tokenReadingHira(tok));
+  }
+  function lookupWord(tok){
+    var d=DICT[tok.basic]||DICT[tok.surface]||null;
+    if(d) return {meaning:d.meaning, level:d.level, reading:d.reading};
+    if(PARTICLES[tok.surface]) return {meaning:PARTICLES[tok.surface], level:5, reading:tokenReadingHira(tok)};
+    if(tok.meaning) return {meaning:tok.meaning, level:tok.level||null, reading:tokenReadingHira(tok)};
+    return {meaning:"", level:null, reading:tokenReadingHira(tok)};
+  }
+  /* fallback segmenter: dictionary longest-match, then particles, then
+     same-script runs. Good enough for click-to-lookup before kuromoji. */
+  function fallbackTokenize(text){
+    var out=[], i=0, s=String(text||"");
+    while(i<s.length){
+      var c=s.charAt(i);
+      if(/\s/.test(c)){ out.push({surface:c,reading:c,pos:"記号"}); i++; continue; }
+      var matched=null;
+      var cands=DICT_BY_FIRST[c]||[];
+      for(var j=0;j<cands.length;j++){
+        if(s.substr(i,cands[j].word.length)===cands[j].word){ matched=cands[j]; break; }
+      }
+      if(matched){
+        out.push({surface:matched.word,basic:matched.word,reading:matched.reading,
+          pos:"名詞・動詞等",meaning:matched.meaning,level:matched.level});
+        i+=matched.word.length; continue;
+      }
+      var p=null;
+      for(var k=0;k<PARTICLE_KEYS.length;k++){
+        var pk=PARTICLE_KEYS[k];
+        if(s.substr(i,pk.length)===pk){ p=pk; break; }
+      }
+      if(p){ out.push({surface:p,basic:p,reading:kataToHira(p),pos:"助詞",
+        meaning:PARTICLES[p],level:5}); i+=p.length; continue; }
+      var cls=/[\u4e00-\u9fff\u3400-\u4dbf]/.test(c)?"kanji"
+        :/[\u3040-\u309f]/.test(c)?"hira":/[\u30a0-\u30ff]/.test(c)?"kata":"other";
+      var j2=i+1;
+      if(cls==="kanji"){
+        while(j2<s.length && /[\u4e00-\u9fff\u3400-\u4dbf]/.test(s.charAt(j2))) j2++;
+        /* okurigana: absorb following hiragana that is not a particle start */
+        var tail=s.substr(j2).match(/^[ぁ-ん]+/);
+        if(tail && !PARTICLES[tail[0].charAt(0)]){
+          var take=tail[0];
+          for(var t=take.length;t>0;t--){
+            if(PARTICLES[take.substr(t)]) { take=take.substr(0,t); break; }
+          }
+          j2+=take.length;
+        }
+      }else if(cls==="hira"||cls==="kata"){
+        var re=cls==="hira"?/[\u3040-\u309f]/:/[\u30a0-\u30ffー]/;
+        while(j2<s.length && re.test(s.charAt(j2))){
+          if(cls==="hira" && PARTICLES[s.charAt(j2)] && j2>i) break;
+          j2++;
+        }
+      }else{
+        while(j2<s.length && /[A-Za-z0-9'’-]/.test(s.charAt(j2))) j2++;
+        if(j2===i+1 && !/[A-Za-z0-9]/.test(c)) j2=i+1;
+      }
+      var surf=s.substr(i,j2-i);
+      out.push({surface:surf,basic:surf,reading:kataToHira(surf),
+        pos:cls==="kanji"?"名詞・動詞等":"その他"});
+      i=j2;
+    }
+    return out;
+  }
+  function lineTokens(line){
+    if(Array.isArray(line.tokens) && line.tokens.length) return line.tokens;
+    return fallbackTokenize(line.text);
+  }
+  /* kuromoji upgrade (lazy, CDN). Failure keeps fallback readings. */
+  var kuromojiState="idle", kuromojiTokenizer=null;
+  function ensureTokens(){
+    if(!textCount()) return;
+    var need=state.lines.some(function(l){
+      return l.text && (!Array.isArray(l.tokens)||!l.tokens.length||l.autoTokens); });
+    if(!need || kuromojiState==="loading" || kuromojiState==="failed") return;
+    if(kuromojiState==="ready"){ applyKuromoji(); return; }
+    kuromojiState="loading";
+    var sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js";
+    sc.onload=function(){
+      try{
+        window.kuromoji.builder({
+          dicPath:"https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/"
+        }).build(function(err,tokenizer){
+          if(err||!tokenizer){ kuromojiState="failed"; return; }
+          kuromojiTokenizer=tokenizer; kuromojiState="ready"; applyKuromoji();
+        });
+      }catch(e){ kuromojiState="failed"; }
+    };
+    sc.onerror=function(){ kuromojiState="failed"; };
+    document.head.appendChild(sc);
+  }
+  function applyKuromoji(){
+    if(!kuromojiTokenizer) return;
+    var changed=false;
+    state.lines.forEach(function(line){
+      if(!line.text) return;
+      if(Array.isArray(line.tokens)&&line.tokens.length&&!line.autoTokens) return;
+      var toks=kuromojiTokenizer.tokenize(line.text).map(function(t){
+        var reading=(t.reading&&t.reading!=="*")?kataToHira(t.reading):kataToHira(t.surface_form);
+        var basic=(t.basic_form&&t.basic_form!=="*")?t.basic_form:t.surface_form;
+        var d=DICT[basic]||DICT[t.surface_form];
+        return {surface:t.surface_form,basic:basic,reading:reading,
+          pos:t.pos+(t.pos_detail_1&&t.pos_detail_1!=="*"?"・"+t.pos_detail_1:""),
+          meaning:d?d.meaning:(PARTICLES[t.surface_form]||""),
+          level:d?d.level:(PARTICLES[t.surface_form]?5:null)};
+      });
+      if(toks.length){ line.tokens=toks; line.autoTokens=true; changed=true; }
+    });
+    if(changed){ save(); renderSubs(); }
+  }
+  /* JLPT estimate from vocabulary distribution */
+  function computeJlpt(lines){
+    var counts={5:0,4:0,3:0,2:0,1:0}, matched=0, unmatched=0, kanji=0, chars=0;
+    (lines||[]).forEach(function(line){
+      if(!line.text) return;
+      chars+=line.text.length;
+      kanji+=(line.text.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g)||[]).length;
+      lineTokens(line).forEach(function(tok){
+        if(!tok.surface||/^\s+$/.test(tok.surface)) return;
+        if(/記号|助詞|助動詞/.test(tok.pos||"")||isParticle(tok)) return;
+        if(!/[\u3040-\u30ff\u4e00-\u9fff]/.test(tok.surface)) return;
+        var info=lookupWord(tok);
+        if(info.level){ counts[info.level]++; matched++; }
+        else unmatched++;
+      });
+    });
+    if(!matched && !unmatched) return null;
+    var score=0;
+    [5,4,3,2,1].forEach(function(lv){ score+=lv*counts[lv]; });
+    score=matched?score/matched:3;
+    var total=matched+unmatched;
+    score-= (total?unmatched/total:0)*1.6;
+    if(chars && kanji/chars>0.38) score-=0.3;
+    var level=Math.min(5,Math.max(1,Math.round(score)));
+    return {level:level,counts:counts,matched:matched,unmatched:unmatched,
+      kanjiRatio:chars?kanji/chars:0};
+  }
+  var JLPT_COLORS={5:"#5fd08a",4:"#9fd05f",3:"#ffb03a",2:"#ff7a4e",1:"#ff5a4e"};
+  function renderSongHead(){
+    var head=$("songHead");
+    if(!textCount() && !state.title){ head.hidden=true; return; }
+    head.hidden=false;
+    $("songHeadTitle").textContent=state.title||"未命名歌曲";
+    $("songHeadArtist").textContent=state.artist||"";
+    var metaParts=[];
+    if(state.album) metaParts.push(state.album);
+    if(state.durationMs) metaParts.push(fmt(state.durationMs/1000));
+    $("songHeadMeta").textContent=metaParts.length
+      ? "・"+metaParts.join("・") : "";
+    var est=computeJlpt(state.lines);
+    var badge=$("jlptBadge"), bar=$("jlptBar"), dist=$("jlptDist");
+    if(!est){ badge.hidden=true; bar.hidden=true; dist.textContent=""; return; }
+    badge.hidden=false; bar.hidden=false;
+    badge.textContent="JLPT 估計 N"+est.level;
+    bar.innerHTML="";
+    var parts=[];
+    [5,4,3,2,1].forEach(function(lv){
+      if(!est.counts[lv]) return;
+      var pct=Math.round(est.counts[lv]/Math.max(1,est.matched)*100);
+      parts.push("N"+lv+" "+pct+"%");
+      var seg=document.createElement("span");
+      seg.style.width=(est.counts[lv]/Math.max(1,est.matched)*100)+"%";
+      seg.style.background=JLPT_COLORS[lv];
+      bar.appendChild(seg);
+    });
+    dist.textContent="詞彙分布 "+parts.join("・")+
+      (est.unmatched?"・未收錄詞 "+est.unmatched+" 個":"")+
+      "（依內建詞表估算，僅供選歌參考）";
+  }
+  /* build clickable token DOM for a line in the current reading mode */
+  function buildLineContent(line, container){
+    container.innerHTML="";
+    lineTokens(line).forEach(function(tok){
+      var sp=document.createElement("span");
+      var particle=isParticle(tok)||!!PARTICLES[tok.surface]&&/助詞/.test(tok.pos||"");
+      sp.className="tok"+(particle?" particle":"")+
+        (state.readingMode==="romaji"?" romaji":"");
+      var surface=String(tok.surface||"");
+      if(state.readingMode==="hira"){
+        sp.textContent=/[\u4e00-\u9fff]/.test(surface)?tokenReadingHira(tok):kataToHira(surface);
+      }else if(state.readingMode==="kata"){
+        sp.textContent=hiraToKata(/[\u4e00-\u9fff]/.test(surface)?tokenReadingHira(tok):surface);
+      }else if(state.readingMode==="romaji"){
+        sp.textContent=/[\u3040-\u30ff\u4e00-\u9fff]/.test(surface)?tokenRomaji(tok):surface;
+      }else{
+        var reading=tokenReadingHira(tok);
+        if(reading && reading!==surface && /[\u4e00-\u9fff\u3400-\u4dbf]/.test(surface)){
+          var ruby=document.createElement("ruby");
+          ruby.appendChild(document.createTextNode(surface));
+          var rt=document.createElement("rt"); rt.textContent=reading;
+          ruby.appendChild(rt); sp.appendChild(ruby);
+        }else sp.textContent=surface;
+      }
+      sp.title="點看讀音與意思";
+      if(surface.trim()){
+        sp.setAttribute("role","button"); sp.tabIndex=-1;
+        sp.setAttribute("aria-label","查詞 "+surface);
+      }
+      sp.addEventListener("click",function(ev){
+        ev.stopPropagation(); showWordCard(tok,line);
+      });
+      container.appendChild(sp);
+    });
+  }
 
   /* ---------- subtitle list ---------- */
   function timedCount(){ return state.lines.filter(function(l){return l.text && l.time!=null;}).length; }
@@ -682,19 +1221,19 @@
       var d=document.createElement("div"); d.className="guide";
       d.innerHTML =
         "<h3>還沒有歌詞，三步讓字幕出現</h3>"+
-        '<p class="sub">歌詞不會自己跑出來，要先把解析包貼進來一次，之後打開就自動還原。</p>'+
+        '<p class="sub">歌詞要先貼進來一次（貼上即自動解析），之後打開就自動還原。</p>'+
         "<ol>"+
-        "<li><span>到<b>單字庫</b>打開這首歌，按「<b>複製解析包</b>」</span></li>"+
-        "<li><span>回到這裡，按下方按鈕（或右上角「貼歌詞／設定」）</span></li>"+
-        "<li><span>在框框裡<b>長按貼上</b>，再按「<b>套用</b>」</span></li>"+
+        "<li><span>在最上方<b>搜尋歌名</b>（可加歌手），點搜尋結果帶入</span></li>"+
+        "<li><span>點備好的歌詞來源連結複製歌詞，YouTube 連結貼上即載入原唱</span></li>"+
+        "<li><span>回來<b>貼上歌詞</b>，自動解析讀音、時間軸與 JLPT 級別</span></li>"+
         "</ol>";
       var gb=document.createElement("button");
       gb.type="button"; gb.className="primary guide-btn";
-      gb.textContent="貼上歌詞／解析包";
-      gb.addEventListener("click", function(){ openSettings(true); });
+      gb.textContent="到上方搜尋歌曲";
+      gb.addEventListener("click", function(){ openSearch(true); });
       d.appendChild(gb);
       var alt=document.createElement("p"); alt.className="alt";
-      alt.textContent="也可以貼 LRC 歌詞或純歌詞（一句一行），貼上框會自動辨識。";
+      alt.textContent="也可以貼 LRC、純歌詞或單字庫的解析包，貼上即自動辨識解析。";
       d.appendChild(alt);
       var alt2=document.createElement("p"); alt2.className="alt";
       alt2.textContent=isStandalone()
@@ -702,7 +1241,7 @@
         : "之前貼過卻不見了？可能是系統清除了瀏覽器資料。到「貼歌詞／設定」最下方匯入備份檔，或再貼一次——新版會雙重儲存，比較不會消失。";
       d.appendChild(alt2);
       subsEl.appendChild(d);
-      updateNow(); return;
+      renderSongHead(); updateNow(); return;
     }
     state.lines.forEach(function(line, i){
       if(!line.text){
@@ -716,7 +1255,8 @@
       var t=document.createElement("span");
       t.className="t"+(line.time==null?" none":"");
       t.textContent = line.time==null ? "--:--" : fmt(line.time);
-      var txt=document.createElement("span"); txt.className="txt"; txt.textContent=line.text;
+      var txt=document.createElement("span"); txt.className="txt";
+      buildLineContent(line,txt);
       if(state.showTrans && line.translation){
         var st=document.createElement("span"); st.className="sub-trans";
         st.textContent=line.translation; txt.appendChild(st);
@@ -739,6 +1279,7 @@
     var cur = activeIdx>=0 ? rowEl(activeIdx) : null;
     if(cur && state.autoScroll) scrollSubsToActive(cur, "auto");
     else subsEl.scrollTop = activeIdx>=0 ? keepScroll : 0;
+    renderSongHead();
     updateNow();
   }
   function rowEl(i){ return subsEl.querySelector('.line[data-idx="'+i+'"]'); }
@@ -820,9 +1361,18 @@
       var n = state.lines.slice(0,activeIdx+1).filter(function(l){return l.text;}).length;
       nowMeta.textContent = "第 "+n+" / "+textCount()+" 句"+
         (line.time!=null ? "・"+fmt(line.time) : "・尚未標時間");
-      if(Array.isArray(line.tokens) && line.tokens.length) renderTokens(line);
-      else{ nowText.textContent = line.text; nowText.classList.remove("empty"); }
-      if(line.translation) nowTrans.textContent = line.translation;
+      nowText.classList.remove("empty");
+      buildLineContent(line,nowText);
+      if(state.showTrans && line.translation) nowTrans.textContent = line.translation;
+      else if(state.showTrans){
+        nowTrans.innerHTML="";
+        var tl=document.createElement("a"); tl.className="trans-link";
+        tl.href="https://translate.google.com/?sl=ja&tl=zh-TW&op=translate&text="+
+          encodeURIComponent(line.text);
+        tl.target="_blank"; tl.rel="noopener";
+        tl.textContent="這句還沒有繁中翻譯：點此翻譯 ↗（或按字幕區「自動翻譯」整首）";
+        nowTrans.appendChild(tl);
+      }
       if(Array.isArray(line.keyVocab) && line.keyVocab.length){
         var vt=document.createElement("div"); vt.className="sec-title";
         vt.textContent="重點單字"; nowVocab.appendChild(vt);
@@ -854,7 +1404,7 @@
       nowMeta.textContent = textCount() ? "點任一句字幕開始" : "尚未開始";
       nowText.textContent = textCount()
         ? "播放後，目前唱到的那一句會放大顯示在這裡。"
-        : "歌詞還沒貼進來——照下方字幕區的三步貼上解析包，字幕就會出現。";
+        : "歌詞還沒貼進來——在最上方搜尋歌名、點結果帶入，複製歌詞回來貼上即自動解析。";
       nowText.classList.add("empty");
     }
   }
@@ -881,24 +1431,12 @@
 
   /* Embed compatibility: some domains (e.g. muse.ai share pages, in-app
      browsers) get 101/150 from YouTube even for videos that embed fine on
-     localhost. Try both embed hosts in order, with an explicit origin and
-     referrerpolicy, before giving up. */
+     localhost. Try both embed hosts in order before giving up. */
   var EMBED_HOSTS=["https://www.youtube-nocookie.com","https://www.youtube.com"];
   var embedGen=0, apiLoading=false;
-  function pageOrigin(){
-    try{
-      var o=window.location.origin;
-      return (o && /^https?:\/\//.test(o)) ? o : "";
-    }catch(e){ return ""; }
-  }
-  function domainLabel(){
-    try{ return window.location.hostname || "這個網域"; }
-    catch(e){ return "這個網域"; }
-  }
+  function domainLabel(){ return "這個網域"; }
   function embedSrc(host, videoId){
     var params=["enablejsapi=1","playsinline=1","rel=0","modestbranding=1"];
-    var o=pageOrigin();
-    if(o) params.push("origin="+encodeURIComponent(o));
     return host+"/embed/"+encodeURIComponent(videoId)+"?"+params.join("&");
   }
   /* oEmbed tells us whether the video allows embedding at all:
@@ -1189,7 +1727,8 @@
     if(isNewSong){
       syncCurrentToLibrary();
       library.currentId=null;
-      state.title=""; state.artist="";
+      state.title=""; state.artist=""; state.album="";
+      state.durationMs=0; state.artwork="";
       if(!vid){ state.url=""; urlInput.value=""; $("urlInput2").value=""; }
     }
     var oldTimes=isNewSong?[]:state.lines.filter(function(l){return l.text;})
@@ -1205,10 +1744,12 @@
         grammar:Array.isArray(l.grammar)?l.grammar:[] };
     }).filter(function(l){return l.text;});
     state.title=pack.title||state.title||""; state.artist=pack.artist||state.artist||"";
+    if(pack.album) state.album=String(pack.album);
+    if(pack.durationMs) state.durationMs=Number(pack.durationMs)||state.durationMs;
     activeIdx=-1;
     if(vid){ state.videoId=vid; state.url="https://youtu.be/"+vid;
       urlInput.value=state.url; $("urlInput2").value=state.url; }
-    save(); renderSubs(); renderLibrary();
+    save(); renderSubs(); renderLibrary(); refreshSelectedFromState(false);
     var withTime=timedCount();
     if(vid) loadFromInput();
     noteOk("已套用解析包："+textCount()+" 句（已標時間 "+withTime+" 句），"+
@@ -1266,7 +1807,7 @@
     list.innerHTML="";
     if(!library.songs.length){
       var empty=document.createElement("p"); empty.className="library-empty";
-      empty.textContent="還沒有條目：貼上解析包會自動存成第一首，或按「＋ 新增歌曲」開始。";
+      empty.textContent="還沒有條目：在最上方搜尋歌名點結果，或貼上解析包，就會存成第一首。";
       list.appendChild(empty); return;
     }
     library.songs.slice().sort(function(a,b){
@@ -1292,7 +1833,9 @@
       }
       entry.appendChild(row1);
       var meta=document.createElement("div"); meta.className="meta";
-      meta.textContent=counts.total+" 句・已標時間 "+counts.timed+" 句・最後開啟 "+
+      meta.textContent=(song.album?song.album+"・":"")+
+        (song.durationMs?fmt(song.durationMs/1000)+"・":"")+
+        counts.total+" 句・已標時間 "+counts.timed+" 句・最後開啟 "+
         fmtOpened(song.lastOpenedAt)+(song.url?"・":"");
       if(song.url){
         var a=document.createElement("a");
@@ -1331,6 +1874,7 @@
         if(isCurrent){ state.title=song.title==="未命名歌曲"?"":song.title;
           state.artist=song.artist; }
         song.updatedAt=Date.now(); save(); renderLibrary();
+        if(isCurrent) refreshSelectedFromState(false);
         setStatus("<b>已更新條目</b>《"+esc(song.title)+"》"+
           (song.artist?"・"+esc(song.artist):"")+"。");
       }
@@ -1363,15 +1907,17 @@
     song.lastOpenedAt=Date.now();
     state.url=song.url||""; state.lines=song.lines||[];
     state.title=song.title==="未命名歌曲"?"":song.title;
-    state.artist=song.artist||"";
+    state.artist=song.artist||""; state.album=song.album||"";
+    state.durationMs=song.durationMs||0; state.artwork=song.artwork||"";
     state.videoId=parseVideoId(state.url);
     urlInput.value=state.url; $("urlInput2").value=state.url;
     activeIdx=-1; pasteInput.value="";
-    syncSpeed(); syncLoop(); syncAuto(); syncTrans();
-    save(); renderSubs(); renderLibrary();
+    syncSpeed(); syncLoop(); syncAuto(); syncTrans(); syncReading();
+    save(); renderSubs(); renderLibrary(); ensureTokens();
+    refreshSelectedFromState(true);
     if(state.videoId) createPlayer(state.videoId);
-    else clearPlayer("這首還沒設定 YouTube 連結：在「貼歌詞／設定」貼上連結載入，"+
-      "或貼含影片的解析包。");
+    else clearPlayer("這首還沒設定 YouTube 連結：用最上方備好的 YouTube 搜尋連結找官方影片，"+
+      "把連結貼回來載入。");
     var counts=songCounts(song);
     setStatus("<b>已切換到《"+esc(song.title)+"》</b>"+
       (song.artist?"・"+esc(song.artist):"")+"（"+counts.total+
@@ -1385,15 +1931,17 @@
   }
   function addSong(){
     syncCurrentToLibrary(); pruneBlankCurrent();
-    var song={ id:makeId(), title:"未命名歌曲", artist:"", url:"",
+    var song={ id:makeId(), title:"未命名歌曲", artist:"", album:"",
+      durationMs:0, artwork:"", url:"",
       videoId:"", lines:[], createdAt:Date.now(), updatedAt:Date.now(),
       lastOpenedAt:Date.now() };
     library.songs.push(song); library.currentId=song.id;
     state.url=""; state.videoId=""; state.lines=[];
-    state.title=""; state.artist=""; activeIdx=-1;
+    state.title=""; state.artist=""; state.album="";
+    state.durationMs=0; state.artwork=""; activeIdx=-1;
     urlInput.value=""; $("urlInput2").value=""; pasteInput.value="";
-    save(); renderSubs(); renderLibrary();
-    clearPlayer("新歌曲：先在下方貼上解析包（或 LRC＋YouTube 連結），套用後就存成歌單條目。");
+    save(); renderSubs(); renderLibrary(); refreshSelectedFromState(true);
+    clearPlayer("新歌曲：在最上方搜尋歌名點結果，或在下方貼上解析包，套用後就存成歌單條目。");
     setStatus("<b>新歌曲條目已建立，舊歌還在歌單裡。</b>"+
       "貼上新解析包按「套用」；若貼 LRC，先在設定區填 YouTube 連結再套用。");
     openSettings(true);
@@ -1415,9 +1963,10 @@
           esc(next.title)+"》。");
       }else{
         state.url=EXAMPLE_URL; state.videoId=parseVideoId(EXAMPLE_URL);
-        state.lines=[]; state.title=""; state.artist=""; activeIdx=-1;
+        state.lines=[]; state.title=""; state.artist=""; state.album="";
+        state.durationMs=0; state.artwork=""; activeIdx=-1;
         urlInput.value=EXAMPLE_URL; $("urlInput2").value=EXAMPLE_URL;
-        save(); renderSubs(); renderLibrary();
+        save(); renderSubs(); renderLibrary(); refreshSelectedFromState(true);
         createPlayer(state.videoId);
         setStatus("<b>已刪除《"+esc(target.title)+"》</b>，歌單是空的。"+
           "貼上解析包會自動存成新條目。");
@@ -1484,10 +2033,14 @@
     idbDel(function(){ updateStorageStatus(); });
     storageInfo.lastSavedAt=null;
     library.songs=[]; library.currentId=null;
-    state.lines=[]; state.url=EXAMPLE_URL; state.title=""; state.artist=""; activeIdx=-1;
+    state.lines=[]; state.url=EXAMPLE_URL; state.title=""; state.artist="";
+    state.album=""; state.durationMs=0; state.artwork=""; activeIdx=-1;
     state.videoId=parseVideoId(EXAMPLE_URL);
     urlInput.value=EXAMPLE_URL; urlInput2.value=EXAMPLE_URL; pasteInput.value="";
-    renderSubs(); renderLibrary(); createPlayer(state.videoId);
+    renderSubs(); renderLibrary(); refreshSelectedFromState(true);
+    $("songSearchInput").value=""; $("searchResults").innerHTML="";
+    $("searchStatus").textContent=""; syncSearchClear();
+    createPlayer(state.videoId);
     noteOk("已清除（兩處儲存與歌單都清了）。");
     setStatus("資料已清除。照字幕區三步貼上解析包重新開始。");
   });
@@ -1500,8 +2053,10 @@
       currentId:library.currentId,
       songs:JSON.parse(JSON.stringify(library.songs)),
       url:state.url, videoId:state.videoId, title:state.title,
-      artist:state.artist, lines:state.lines, speed:state.speed,
-      loop:state.loop, autoScroll:state.autoScroll, showTrans:state.showTrans};
+      artist:state.artist, album:state.album, durationMs:state.durationMs,
+      artwork:state.artwork, lines:state.lines, speed:state.speed,
+      loop:state.loop, autoScroll:state.autoScroll, showTrans:state.showTrans,
+      readingMode:state.readingMode, flashcards:flashcards};
   }
   function restoreBackup(pack){
     syncCurrentToLibrary(); /* preserve current edits before merging */
@@ -1532,6 +2087,12 @@
     state.loop=!!pack.loop;
     state.autoScroll=pack.autoScroll!==false;
     state.showTrans=pack.showTrans!==false;
+    if(["orig","hira","kata","romaji"].indexOf(pack.readingMode)>=0)
+      state.readingMode=pack.readingMode;
+    if(Array.isArray(pack.flashcards)){
+      pack.flashcards.forEach(function(f){
+        if(f&&f.word&&!flashcards.some(function(x){return x.word===f.word;}))
+          flashcards.push(f); }); }
     var targetId=null;
     imported.forEach(function(x){ if(x.id===pack.currentId) targetId=x.id; });
     if(!targetId) targetId=imported[0].id;
@@ -1578,17 +2139,576 @@
     backupInput.value="";
   });
 
+
+  /* ---------- reading mode ---------- */
+  function syncReading(){
+    document.querySelectorAll("[data-reading]").forEach(function(b){
+      b.classList.toggle("on", b.dataset.reading===state.readingMode); });
+  }
+  document.querySelectorAll("[data-reading]").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.readingMode=b.dataset.reading; syncReading(); save(); renderSubs();
+      var names={orig:"原文（漢字上方標平假名）",hira:"平假名",kata:"片假名",romaji:"羅馬音"};
+      setStatus("讀音顯示：<b>"+names[state.readingMode]+"</b>。點歌詞裡的字可查詞、聽發音、存閃卡。");
+    });
+  });
+
+  /* ---------- toast with undo (paste auto-parse safety) ---------- */
+  var toastTimer=null, undoSnapshot=null;
+  function showToast(msg, undo){
+    $("toastText").textContent=msg;
+    $("toastUndo").style.display=undo?"":"none";
+    undoSnapshot=undo||null;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ $("toast").classList.remove("show"); },9000);
+  }
+  $("toastUndo").addEventListener("click",function(){
+    if(!undoSnapshot) return;
+    var u=undoSnapshot; undoSnapshot=null;
+    state.lines=u.lines; state.title=u.title; state.artist=u.artist;
+    state.album=u.album||""; state.durationMs=u.durationMs||0;
+    state.artwork=u.artwork||"";
+    state.url=u.url; state.videoId=parseVideoId(u.url);
+    urlInput.value=u.url; $("urlInput2").value=u.url;
+    activeIdx=-1; save(); renderSubs(); renderLibrary();
+    refreshSelectedFromState(true);
+    if(state.videoId) createPlayer(state.videoId);
+    $("toast").classList.remove("show");
+    setStatus("已取消剛才的貼上，回到貼上前的內容。");
+  });
+  function snapshotForUndo(){
+    return {lines:JSON.parse(JSON.stringify(state.lines)),
+      title:state.title,artist:state.artist,album:state.album,
+      durationMs:state.durationMs,artwork:state.artwork,url:state.url};
+  }
+  function autoApplyPaste(raw, sourceLabel){
+    var text=String(raw||"").trim();
+    if(!text) return false;
+    var before=snapshotForUndo();
+    var ok=applyPaste(text);
+    if(ok){
+      ensureTokens();
+      showToast("已自動解析"+(sourceLabel?"（"+sourceLabel+"）":"")+"："+
+        textCount()+" 句・已標時間 "+timedCount()+" 句", before);
+    }
+    return ok;
+  }
+  /* paste anywhere in a lyrics box = apply immediately */
+  [pasteInput,$("quickPaste")].forEach(function(box){
+    box.addEventListener("paste",function(){
+      setTimeout(function(){
+        if(box.value.trim()){ autoApplyPaste(box.value,"貼上"); }
+      },60);
+    });
+  });
+  $("clipPasteBtn").addEventListener("click",function(){
+    var note=$("searchNote");
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(text){
+        if(text && text.trim()){
+          $("quickPaste").value=text;
+          if(!autoApplyPaste(text,"剪貼簿"))
+            note.textContent="剪貼簿內容看不懂，請確認複製的是歌詞／LRC／解析包。";
+        }else note.textContent="剪貼簿是空的：先到歌詞來源複製，再回來按這顆。";
+      }).catch(function(){
+        note.textContent="瀏覽器不允許直接讀剪貼簿：長按下方框框貼上，一樣自動解析。";
+        $("quickPaste").focus();
+      });
+    }else{
+      note.textContent="長按下方框框貼上，一樣自動解析。";
+      $("quickPaste").focus();
+    }
+  });
+  $("quickApplyBtn").addEventListener("click",function(){
+    if(!$("quickPaste").value.trim()){
+      $("searchNote").textContent="下方框框是空的：先貼上歌詞，再按解析（貼上本身也會自動解析）。";
+      $("quickPaste").focus(); return; }
+    autoApplyPaste($("quickPaste").value,"手動解析");
+  });
+  /* quick YouTube link: paste = load */
+  $("quickYt").addEventListener("paste",function(){
+    setTimeout(function(){
+      var v=$("quickYt").value.trim();
+      if(parseVideoId(v)){ urlInput.value=v; $("urlInput2").value=v; loadFromInput(); }
+    },60);
+  });
+  $("quickYt").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+      var v=$("quickYt").value.trim();
+      if(parseVideoId(v)){ urlInput.value=v; $("urlInput2").value=v; loadFromInput(); }
+      else setStatus("看不懂這個 YouTube 連結，請確認格式。");
+    }
+  });
+
+  /* ---------- song search: type a title, tap a result ----------
+     Metadata (title / artist / album / duration / artwork) comes from the
+     public iTunes Search API, queried live from this device. It returns
+     catalogue metadata only -- no lyrics are fetched here; the lyrics
+     links below are prepared for the user to copy from, as before. */
+  var searchSeq=0, searchTimer=null, lastSearchQuery="";
+  function openSearch(focus){
+    $("searchPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    if(focus) $("songSearchInput").focus({preventScroll:true});
+  }
+  function syncSearchClear(){
+    $("searchClearBtn").classList.toggle("show",
+      !!$("songSearchInput").value);
+  }
+  function normName(s){
+    return String(s||"").toLowerCase()
+      .replace(/[\s　・·.,'"!?！？()（）\[\]「」『』\-–—_]/g,"");
+  }
+  function metaLine(meta){
+    var parts=[];
+    if(meta.artist) parts.push(meta.artist);
+    if(meta.album) parts.push(meta.album);
+    if(meta.durationMs) parts.push(fmt(meta.durationMs/1000));
+    if(meta.year) parts.push(String(meta.year));
+    return parts.join("・");
+  }
+  /* Fill the "selected song" card + prepared links (pure UI). */
+  function showSelected(meta){
+    var box=$("selectedSong");
+    if(!meta || !meta.title){ box.hidden=true; return; }
+    box.hidden=false;
+    $("selectedTitle").textContent=meta.title;
+    $("selectedMeta").textContent=metaLine(meta);
+    var img=$("selectedArtwork");
+    if(meta.artwork){ img.src=meta.artwork; img.hidden=false;
+      img.onerror=function(){ img.hidden=true; }; }
+    else{ img.removeAttribute("src"); img.hidden=true; }
+    var q=meta.title+(meta.artist?" "+meta.artist:"");
+    var g=function(query){
+      return "https://www.google.com/search?q="+encodeURIComponent(query); };
+    var links=[
+      {label:"▶ YouTube 搜尋官方影片", cls:"yt",
+       href:"https://www.youtube.com/results?search_query="+
+         encodeURIComponent(q+" official")},
+      {label:"歌詞來源：歌ネット", href:g("site:uta-net.com "+q+" 歌詞")},
+      {label:"歌詞來源：UtaTen", href:g("site:utaten.com "+q+" 歌詞")},
+      {label:"歌詞來源：J-Lyric", href:g("site:j-lyric.net "+q+" 歌詞")},
+      {label:"Google 搜歌詞", href:g(q+" 歌詞")}
+    ];
+    var box2=$("searchLinks"); box2.innerHTML="";
+    links.forEach(function(l){
+      var a=document.createElement("a");
+      a.href=l.href; a.target="_blank"; a.rel="noopener";
+      if(l.cls) a.className=l.cls;
+      a.textContent=l.label+" ↗";
+      box2.appendChild(a);
+    });
+  }
+  function refreshSelectedFromState(syncInput){
+    if(state.title){
+      showSelected({title:state.title,artist:state.artist,
+        album:state.album,durationMs:state.durationMs,
+        artwork:state.artwork});
+      if(syncInput){
+        $("songSearchInput").value=state.title+
+          (state.artist?" "+state.artist:"");
+        syncSearchClear();
+      }
+    }else{
+      showSelected(null);
+      if(syncInput){ $("songSearchInput").value=""; syncSearchClear(); }
+    }
+  }
+  /* Bring a chosen result into the player: title/artist/album/duration are
+     saved as a library entry and the links are prepared. A different song
+     than the one with lyrics becomes a NEW entry -- the old song, its
+     lyrics and marks are never overwritten. */
+  function selectSongMeta(meta){
+    var sameSong=!!(state.title &&
+      normName(state.title)===normName(meta.title) &&
+      (!state.artist || !meta.artist ||
+       normName(state.artist)===normName(meta.artist)));
+    var curIsBlank=!textCount() && !state.title;
+    if(!sameSong && !curIsBlank){
+      syncCurrentToLibrary(); pruneBlankCurrent();
+      var song={id:makeId(),title:meta.title,artist:meta.artist||"",
+        album:meta.album||"",durationMs:meta.durationMs||0,
+        artwork:meta.artwork||"",url:"",videoId:"",lines:[],
+        createdAt:Date.now(),updatedAt:Date.now(),lastOpenedAt:Date.now()};
+      library.songs.push(song); library.currentId=song.id;
+      state.lines=[]; state.url=""; state.videoId=""; activeIdx=-1;
+      urlInput.value=""; $("urlInput2").value="";
+      $("quickYt").value=""; $("quickPaste").value=""; pasteInput.value="";
+      clearPlayer("新歌《"+meta.title+"》：點上方「YouTube 搜尋官方影片」找原唱，"+
+        "把連結貼回來；歌詞複製回來貼上即自動解析。");
+    }else if(!sameSong && curIsBlank){
+      /* fresh / example state: reuse the blank entry, drop the example video */
+      state.lines=[]; state.url=""; state.videoId=""; activeIdx=-1;
+      urlInput.value=""; $("urlInput2").value="";
+      $("quickYt").value=""; $("quickPaste").value="";
+      clearPlayer("《"+meta.title+"》：點上方「YouTube 搜尋官方影片」找原唱，"+
+        "把連結貼回來；歌詞複製回來貼上即自動解析。");
+    }
+    state.title=meta.title; state.artist=meta.artist||"";
+    state.album=meta.album||""; state.durationMs=meta.durationMs||0;
+    state.artwork=meta.artwork||"";
+    $("songSearchInput").value=meta.title+(meta.artist?" "+meta.artist:"");
+    syncSearchClear();
+    save(); renderSubs(); renderLibrary(); showSelected(meta);
+    setSearchStatus("");
+    $("searchNote").textContent=sameSong && textCount()
+      ? "已更新《"+meta.title+"》的專輯／時長，原有歌詞保留。"
+      : "已帶入《"+meta.title+"》"+(meta.artist?"・"+meta.artist:"")+
+        "，連結備好了。複製歌詞回來貼上即自動解析。";
+    setStatus("<b>已帶入《"+esc(meta.title)+"》</b>"+
+      (meta.artist?"・"+esc(meta.artist):"")+
+      (meta.album?"・專輯《"+esc(meta.album)+"》":"")+
+      (meta.durationMs?"・"+fmt(meta.durationMs/1000):"")+
+      "。點 YouTube 連結找官方影片、點歌詞來源複製歌詞，貼上即自動解析。");
+    $("searchPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function prepareLinks(title,artist){
+    /* kept for the verification hooks: prepare links for a named song */
+    if(title){ selectSongMeta({title:title,artist:artist||""}); return; }
+    searchSongs($("songSearchInput").value);
+  }
+  function setSearchStatus(html,fallbackQuery){
+    var el=$("searchStatus");
+    el.innerHTML=html||"";
+    if(fallbackQuery){
+      var b=document.createElement("button");
+      b.type="button";
+      b.textContent="直接用「"+fallbackQuery+"」備好連結";
+      b.addEventListener("click",function(){
+        selectSongMeta({title:fallbackQuery,artist:""});
+      });
+      el.appendChild(b);
+    }
+  }
+  function renderSearchResults(tracks,query){
+    var box=$("searchResults"); box.innerHTML="";
+    tracks.forEach(function(t){
+      var meta={title:t.trackName,artist:t.artistName||"",
+        album:t.collectionName||"",durationMs:t.trackTimeMillis||0,
+        artwork:t.artworkUrl100||"",
+        year:t.releaseDate?String(t.releaseDate).slice(0,4):""};
+      var item=document.createElement("button");
+      item.type="button"; item.className="result-item";
+      item.setAttribute("role","listitem");
+      item.setAttribute("aria-label","帶入 "+meta.title+
+        (meta.artist?"，"+meta.artist:""));
+      if(state.title && normName(state.title)===normName(meta.title) &&
+         normName(state.artist)===normName(meta.artist))
+        item.classList.add("selected");
+      if(meta.artwork){
+        var img=document.createElement("img");
+        img.src=meta.artwork; img.alt=""; img.loading="lazy";
+        img.onerror=function(){ img.style.visibility="hidden"; };
+        item.appendChild(img);
+      }
+      var main=document.createElement("span"); main.className="r-main";
+      var tt=document.createElement("span"); tt.className="r-title";
+      tt.textContent=meta.title; tt.style.display="block";
+      var mm=document.createElement("span"); mm.className="r-meta";
+      mm.textContent=metaLine({artist:meta.artist,album:meta.album});
+      mm.style.display="block";
+      main.appendChild(tt); main.appendChild(mm);
+      item.appendChild(main);
+      var dur=document.createElement("span"); dur.className="r-dur";
+      dur.textContent=meta.durationMs?fmt(meta.durationMs/1000):"";
+      if(meta.year){
+        var y=document.createElement("small"); y.textContent=meta.year;
+        dur.appendChild(y);
+      }
+      item.appendChild(dur);
+      item.addEventListener("click",function(){
+        box.querySelectorAll(".result-item").forEach(function(x){
+          x.classList.remove("selected"); });
+        item.classList.add("selected");
+        selectSongMeta(meta);
+      });
+      box.appendChild(item);
+    });
+    setSearchStatus("找到 "+tracks.length+" 首「"+esc(query)+
+      "」，點一首帶入歌名、歌手、專輯與時長，並備好連結。");
+  }
+  function itunesSearch(term,country){
+    return fetch("https://itunes.apple.com/search?term="+
+      encodeURIComponent(term)+
+      "&media=music&entity=song&limit=10&country="+country)
+    .then(function(r){
+      if(!r.ok) throw new Error("search "+r.status);
+      return r.json();
+    })
+    .then(function(d){
+      var seen={}, out=[];
+      ((d&&d.results)||[]).forEach(function(t){
+        if(!t || !t.trackName || t.kind!=="song") return;
+        var key=t.trackId||(t.trackName+"|"+t.artistName+"|"+t.collectionName);
+        if(seen[key]) return; seen[key]=1; out.push(t);
+      });
+      return out;
+    });
+  }
+  function searchSongs(rawQuery){
+    var query=String(rawQuery||"").trim();
+    if(!query){
+      setSearchStatus("先輸入歌名（可加歌手），例：夜に駆ける YOASOBI。");
+      $("songSearchInput").focus(); return;
+    }
+    var seq=++searchSeq;
+    lastSearchQuery=query;
+    var btn=$("songSearchBtn");
+    btn.textContent="搜尋中…"; btn.setAttribute("aria-busy","true");
+    setSearchStatus("搜尋「"+esc(query)+"」中…");
+    function finish(){ if(seq===searchSeq){
+      btn.textContent="搜尋"; btn.removeAttribute("aria-busy"); } }
+    itunesSearch(query,"JP")
+    .then(function(tracks){
+      if(seq!==searchSeq) return null;
+      if(tracks.length) return tracks;
+      return itunesSearch(query,"TW"); /* non-JP catalogue fallback */
+    })
+    .then(function(tracks){
+      if(seq!==searchSeq || tracks===null) return;
+      finish();
+      if(tracks.length){ renderSearchResults(tracks,query); return; }
+      $("searchResults").innerHTML="";
+      setSearchStatus("找不到「"+esc(query)+
+        "」。換個寫法試試（日文原名＋歌手最準），或",query);
+    })
+    .catch(function(){
+      if(seq!==searchSeq) return;
+      finish();
+      setSearchStatus("搜尋連不上（網路或搜尋服務暫時問題），"+
+        "可以再按一次「搜尋」，或",query);
+    });
+  }
+  $("songSearchBtn").addEventListener("click",function(){
+    clearTimeout(searchTimer);
+    searchSongs($("songSearchInput").value);
+  });
+  $("songSearchInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+      e.preventDefault(); clearTimeout(searchTimer);
+      searchSongs($("songSearchInput").value);
+    }
+  });
+  $("songSearchInput").addEventListener("input",function(){
+    syncSearchClear();
+    clearTimeout(searchTimer);
+    var q=$("songSearchInput").value.trim();
+    if(q.length<2) return;
+    if(q===lastSearchQuery) return;
+    searchTimer=setTimeout(function(){ searchSongs(q); },450);
+  });
+  $("searchClearBtn").addEventListener("click",function(){
+    searchSeq++; clearTimeout(searchTimer); lastSearchQuery="";
+    $("songSearchInput").value=""; syncSearchClear();
+    $("searchResults").innerHTML=""; setSearchStatus("");
+    $("songSearchBtn").textContent="搜尋";
+    $("songSearchInput").focus();
+  });
+
+  /* ---------- word card: lookup / pronounce / save flashcard ---------- */
+  var currentWord=null;
+  function speakJa(text){
+    try{
+      if(!window.speechSynthesis){ setStatus("這個瀏覽器不支援語音朗讀。"); return; }
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang="ja-JP"; u.rate=0.85;
+      var voices=speechSynthesis.getVoices()||[];
+      for(var i=0;i<voices.length;i++)
+        if(/^ja/i.test(voices[i].lang)){ u.voice=voices[i]; break; }
+      speechSynthesis.speak(u);
+    }catch(e){ setStatus("語音朗讀失敗，請再試一次。"); }
+  }
+  function showWordCard(tok,line){
+    var surface=String(tok.surface||"");
+    if(!surface.trim()) return;
+    var info=lookupWord(tok);
+    var reading=tokenReadingHira(tok);
+    currentWord={word:tok.basic&&tok.basic!==surface?tok.basic:surface,
+      surface:surface,reading:reading,romaji:tokenRomaji(tok),
+      meaning:info.meaning||"",level:info.level||null,pos:tok.pos||"",
+      example:line?line.text:"",song:state.title||""};
+    $("wordSurface").textContent=surface+
+      (currentWord.word!==surface?"（原形 "+currentWord.word+"）":"");
+    $("wordReading").textContent=reading+"・"+hiraToKata(reading)+"・"+currentWord.romaji;
+    $("wordPos").textContent=(tok.pos||"")+
+      (info.level?"・JLPT N"+info.level+" 左右":"");
+    $("wordMeaning").textContent=info.meaning||
+      "內建詞表未收錄這個詞，點下方 Jisho 或翻譯查意思，查到後一樣可存閃卡。";
+    $("wordSrc").textContent=line?("出自："+line.text+
+      (line.translation?"（"+line.translation+"）":"")):"";
+    $("wordJisho").href="https://jisho.org/search/"+encodeURIComponent(currentWord.word);
+    $("wordTrans").href="https://translate.google.com/?sl=ja&tl=zh-TW&op=translate&text="+
+      encodeURIComponent(currentWord.word);
+    var saved=flashcards.some(function(f){return f.word===currentWord.word;});
+    $("wordSave").textContent=saved?"已在閃卡裡 ✓":"存閃卡";
+    $("wordSave").disabled=saved;
+    $("toast").classList.remove("show");
+    $("wordSheet").classList.add("show");
+  }
+  $("wordClose").addEventListener("click",function(){
+    $("wordSheet").classList.remove("show"); });
+  $("wordSpeak").addEventListener("click",function(){
+    if(currentWord) speakJa(currentWord.reading||currentWord.word); });
+  $("wordSave").addEventListener("click",function(){
+    if(!currentWord) return;
+    if(!flashcards.some(function(f){return f.word===currentWord.word;})){
+      flashcards.unshift({word:currentWord.word,reading:currentWord.reading,
+        romaji:currentWord.romaji,meaning:currentWord.meaning,
+        level:currentWord.level,example:currentWord.example,
+        song:currentWord.song,addedAt:Date.now()});
+      save(); renderFlash();
+    }
+    $("wordSave").textContent="已在閃卡裡 ✓"; $("wordSave").disabled=true;
+    showToast("已存閃卡「"+currentWord.word+"」（共 "+flashcards.length+" 張）",null);
+  });
+
+  /* ---------- flashcards ---------- */
+  function renderFlash(){
+    $("flashBtn").textContent=flashcards.length?"閃卡（"+flashcards.length+"）":"閃卡";
+    $("flashCount").textContent=flashcards.length?"（"+flashcards.length+" 張）":"";
+    var grid=$("flashGrid"); grid.innerHTML="";
+    if(!flashcards.length){
+      var p=document.createElement("p");
+      p.style.cssText="color:var(--muted);line-height:1.8;margin:0";
+      p.textContent="還沒有閃卡：播放時點歌詞裡的字，查詞後按「存閃卡」。";
+      grid.appendChild(p); return;
+    }
+    flashcards.forEach(function(f,idx){
+      var card=document.createElement("div"); card.className="flash-card";
+      card.title="點卡片翻面";
+      var w=document.createElement("div"); w.className="w"; w.textContent=f.word;
+      var r=document.createElement("div"); r.className="r";
+      r.textContent=(f.reading||"")+(f.romaji?"・"+f.romaji:"")+
+        (f.level?"・N"+f.level:"");
+      var m=document.createElement("div"); m.className="m"; m.hidden=true;
+      m.textContent=f.meaning||"（未填意思，點 Jisho 查）";
+      var src=document.createElement("div"); src.className="src"; src.hidden=true;
+      src.textContent=(f.example?"「"+f.example+"」":"")+(f.song?"《"+f.song+"》":"");
+      var acts=document.createElement("div"); acts.className="acts";
+      var speak=document.createElement("button"); speak.type="button";
+      speak.textContent="🔊 發音";
+      speak.addEventListener("click",function(ev){ ev.stopPropagation();
+        speakJa(f.reading||f.word); });
+      var del=document.createElement("button"); del.type="button";
+      del.className="danger"; del.textContent="刪除";
+      del.addEventListener("click",function(ev){ ev.stopPropagation();
+        flashcards.splice(idx,1); save(); renderFlash(); });
+      acts.appendChild(speak); acts.appendChild(del);
+      card.appendChild(w); card.appendChild(r); card.appendChild(m);
+      card.appendChild(src); card.appendChild(acts);
+      card.addEventListener("click",function(){
+        m.hidden=!m.hidden; src.hidden=m.hidden; });
+      grid.appendChild(card);
+    });
+  }
+  $("flashBtn").addEventListener("click",function(){
+    var panel=$("flashPanel");
+    panel.hidden=!panel.hidden;
+    $("flashBtn").setAttribute("aria-expanded",String(!panel.hidden));
+    if(!panel.hidden){ renderFlash();
+      panel.scrollIntoView({behavior:"smooth",block:"start"}); }
+  });
+  $("exportFlashBtn").addEventListener("click",function(){
+    if(!flashcards.length){ $("flashNote").textContent="還沒有閃卡可匯出。"; return; }
+    var tsv=flashcards.map(function(f){
+      return [f.word,(f.reading||"")+" "+(f.meaning||"")+
+        (f.example?"｜"+f.example:"")].join("\t");
+    }).join("\n");
+    var blob=new Blob([tsv],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="flashcards.tsv"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    $("flashNote").textContent="已匯出 "+flashcards.length+" 張閃卡 TSV，可匯入 Anki。";
+  });
+  $("clearFlashBtn").addEventListener("click",function(){
+    var btn=$("clearFlashBtn");
+    if(!btn.dataset.armed){
+      btn.dataset.armed="1";
+      btn.textContent="確認清除 "+flashcards.length+" 張閃卡？";
+      setTimeout(function(){ delete btn.dataset.armed;
+        btn.textContent="清除閃卡"; },4000);
+      return;
+    }
+    delete btn.dataset.armed; btn.textContent="清除閃卡";
+    flashcards=[]; save(); renderFlash();
+    $("flashNote").textContent="閃卡已清除。";
+  });
+
+  /* ---------- auto-translate whole song (opt-in, MyMemory free quota) ---------- */
+  var autoTransArmed=false, autoTransRunning=false;
+  $("autoTransBtn").addEventListener("click",function(){
+    if(autoTransRunning) return;
+    var missing=state.lines.filter(function(l){return l.text&&!l.translation;});
+    if(!textCount()){ setStatus("還沒有歌詞，先在最上方搜尋歌曲、貼上歌詞再翻譯。"); return; }
+    if(!missing.length){ setStatus("每一句都已有繁中翻譯了。"); return; }
+    if(!autoTransArmed){
+      autoTransArmed=true;
+      setStatus("自動翻譯會把歌詞送到 MyMemory 免費翻譯服務（每日免費額度有限）。"+
+        "再按一次「自動翻譯」開始，共 "+missing.length+" 句。");
+      setTimeout(function(){ autoTransArmed=false; },6000);
+      return;
+    }
+    autoTransArmed=false; autoTransRunning=true;
+    var btn=$("autoTransBtn"); btn.disabled=true; btn.textContent="翻譯中…";
+    var chunks=[], cur=[], curLen=0;
+    missing.forEach(function(l){
+      if(curLen+l.text.length>420 && cur.length){ chunks.push(cur); cur=[]; curLen=0; }
+      cur.push(l); curLen+=l.text.length+1;
+    });
+    if(cur.length) chunks.push(cur);
+    var done=0, failed=false;
+    function next(i){
+      if(i>=chunks.length){
+        autoTransRunning=false; btn.disabled=false; btn.textContent="自動翻譯";
+        save(); renderSubs();
+        setStatus(failed
+          ? "翻譯中斷（免費額度可能用完）：已完成 "+done+" 句，其餘可點單句翻譯連結，或明天再試。"
+          : "<b>繁中翻譯完成</b>（"+done+" 句），已存進這首歌，下次打開不用重翻。");
+        return;
+      }
+      var chunk=chunks[i];
+      var q=chunk.map(function(l){return l.text;}).join("\n");
+      fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(q)+
+        "&langpair=ja%7Czh-TW")
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var t=d&&d.responseData&&d.responseData.translatedText;
+        if(!t||/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(t)||
+           String(d.responseStatus)!=="200"){ failed=true; next(chunks.length); return; }
+        var parts=t.split(/\n+/);
+        if(parts.length===chunk.length){
+          chunk.forEach(function(l,j){ l.translation=parts[j].trim(); });
+          done+=chunk.length;
+        }else if(chunk.length===1){
+          chunk[0].translation=t.trim(); done+=1;
+        }else{
+          /* alignment lost: retry this chunk line by line */
+          chunks.splice(i,1);
+          chunk.forEach(function(l){ chunks.splice(i,0,[l]); });
+          next(i); return;
+        }
+        setStatus("自動翻譯中… "+done+" / "+missing.length+" 句");
+        next(i+1);
+      })
+      .catch(function(){ failed=true; next(chunks.length); });
+    }
+    next(0);
+  });
+
   /* ---------- init ---------- */
   var lsSavedAt=restore();
   urlInput.value=state.url||EXAMPLE_URL;
   $("urlInput2").value=urlInput.value;
   state.videoId=parseVideoId(urlInput.value);
   syncSpeed();
-  syncLoop(); syncAuto(); syncTrans(); renderSubs(); renderLibrary();
+  syncLoop(); syncAuto(); syncTrans(); syncReading();
+  renderSubs(); renderLibrary(); renderFlash(); ensureTokens();
+  refreshSelectedFromState(true);
   if(lsSavedAt && textCount())
     setStatus("<b>已還原上次的歌詞</b>（"+textCount()+" 句・已標時間 "+timedCount()+
       " 句），已存成歌單條目"+(library.songs.length>1?"（共 "+library.songs.length+" 首）":"")+
-      "。按播放點任一句跳唱，或按「歌單」切換／新增歌曲。");
+      "。按播放點任一句跳唱，或在最上方搜尋新歌。");
   if(state.videoId) createPlayer(state.videoId);
   else showFallback("貼上 YouTube 連結，按「載入影片」。");
   requestPersist();
@@ -1611,8 +2731,9 @@
       $("urlInput2").value=urlInput.value;
       state.videoId=parseVideoId(urlInput.value);
       activeIdx=-1;
-      syncSpeed(); syncLoop(); syncAuto(); syncTrans();
-      renderSubs(); renderLibrary();
+      syncSpeed(); syncLoop(); syncAuto(); syncTrans(); syncReading();
+      renderSubs(); renderLibrary(); renderFlash(); ensureTokens();
+      refreshSelectedFromState(true);
       setStatus("<b>已還原歌單</b>（共 "+library.songs.length+" 首・目前 "+
         textCount()+" 句・已標時間 "+timedCount()+
         " 句，從備援儲存讀回）。按播放，點任一句跳唱，或按「歌單」切換。");
@@ -1641,7 +2762,16 @@
     restoreBackup:restoreBackup,storageInfo:storageInfo,STORE_KEY:STORE_KEY,
     library:library,addSong:addSong,loadSong:loadSong,deleteSong:deleteSong,
     renderLibrary:renderLibrary,syncCurrentToLibrary:syncCurrentToLibrary,
-    currentSong:currentSong};
+    currentSong:currentSong,
+    kanaToRomaji:kanaToRomaji,kataToHira:kataToHira,hiraToKata:hiraToKata,
+    fallbackTokenize:fallbackTokenize,computeJlpt:computeJlpt,
+    lookupWord:lookupWord,prepareLinks:prepareLinks,
+    searchSongs:searchSongs,selectSongMeta:selectSongMeta,
+    renderSearchResults:renderSearchResults,
+    autoApplyPaste:autoApplyPaste,showWordCard:showWordCard,
+    getFlashcards:function(){ return flashcards; },
+    renderFlash:renderFlash,ensureTokens:ensureTokens,
+    kuromojiState:function(){ return kuromojiState; }};
 })();
 </script>
 </body>
