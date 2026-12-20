@@ -375,12 +375,12 @@
 
   <section class="song-search" id="searchPanel" aria-label="搜尋歌曲">
     <h2>搜尋歌曲</h2>
-    <p class="sub">輸入歌名（可加歌手）就會即時出現結果，點一首直接帶入歌名、歌手、專輯、時長，並備好 YouTube 與歌詞來源連結。</p>
+    <p class="sub">輸入歌名（可加歌手）就會即時出現結果（日本區優先，日文／日本歌手排前面），點一首直接帶入歌名、歌手、專輯、時長，並備好 YouTube 與歌詞來源連結。</p>
     <div class="search-row">
       <div class="search-box">
         <input id="songSearchInput" type="text" inputmode="search" enterkeyhint="search"
           autocomplete="off" autocapitalize="off" spellcheck="false"
-          placeholder="例：夜に駆ける YOASOBI"
+          placeholder="例：lemon、夜に駆ける YOASOBI"
           aria-label="搜尋歌名，可加歌手">
         <button class="search-clear" id="searchClearBtn" type="button" aria-label="清除搜尋">✕</button>
       </div>
@@ -2246,11 +2246,17 @@
      public iTunes Search API, queried live from this device. It returns
      catalogue metadata only -- no lyrics are fetched here; the lyrics
      links below are prepared for the user to copy from, as before.
-     Transport: JSONP first (a <script> callback, so no CORS preflight /
-     cross-origin read is involved -- plain fetch() to iTunes failed on
-     iPhone Safari / home-screen installs), then fetch() as a second
-     transport, then Deezer (JSONP) and MusicBrainz (fetch) as backup
-     catalogues if Apple is unreachable or rate-limiting this device. */
+     Japan first: the JP storefront with lang=ja_jp, so an English title
+     like "lemon" finds 米津玄師 instead of Western songs of the same
+     name; results are then re-ranked so Japanese titles / artists come
+     first (see rankTracks). TW is only a fallback when JP answers
+     empty, then Deezer (JSONP) and MusicBrainz (fetch) as backup
+     catalogues if Apple is unreachable or rate-limiting this device --
+     those are ranked Japanese-first too, so a backup never fills the
+     list with Western same-title songs when a Japanese one exists.
+     Transport: JSONP and fetch() race each other (plain fetch() to
+     iTunes failed on some iPhone Safari / home-screen installs, and
+     JSONP alone can hang); the first non-empty answer wins. */
   var searchSeq=0, searchTimer=null, lastSearchQuery="";
   function openSearch(focus){
     $("searchPanel").scrollIntoView({behavior:"smooth",block:"start"});
@@ -2430,7 +2436,7 @@
       box.appendChild(item);
     });
     setSearchStatus("找到 "+tracks.length+" 首「"+esc(query)+
-      "」，點一首帶入歌名、歌手、專輯與時長，並備好連結。");
+      "」（日本區優先），點一首帶入歌名、歌手、專輯與時長，並備好連結。");
   }
   /* JSONP: load the API as a <script> with a one-off global callback.
      Script loads are not subject to CORS, which is what broke fetch()
@@ -2476,23 +2482,89 @@
     });
   }
   function dedupeTracks(tracks){
+    /* same title + artist on several albums (single, album, best-of)
+       is one search result -- keep the first, free the slots below */
     var seen={}, out=[];
     tracks.forEach(function(t){
       if(!t || !t.trackName) return;
-      var key=normName(t.trackName)+"|"+normName(t.artistName)+"|"+
-        normName(t.collectionName);
+      var key=normName(t.trackName)+"|"+normName(t.artistName);
       if(seen[key]) return; seen[key]=1; out.push(t);
     });
     return out;
+  }
+  /* Japanese-first ranking, applied to every source. The JP storefront
+     already puts 米津玄師 first for "lemon"; this keeps Japanese
+     titles/artists on top even when a backup catalogue answers, and
+     pushes covers / music-box / piano versions below the original. */
+  var JP_GENRE_RE=/j-?pop|j-?rock|アニメ|歌謡|演歌|邦楽|日本|japanese|anime|ボーカロイド|vocaloid/i;
+  var KANA_RE=/[぀-ゟ゠-ヿㇰ-ㇿ]/;
+  var CJK_RE=/[㐀-鿿]/;
+  var COVER_RE=/オルゴール|music ?box|カラオケ|karaoke|instrumental|inst\.? ?version|ピアノ|piano|cover|カバー|tribute|originally performed|bgm|リラクシング/i;
+  var LIVE_RE=/\blive\b|ライブ/i;
+  /* Evidence a track is Japanese: JP genre/country, or kana / kanji
+     in the artist or title. Latin-named Japanese acts (YOASOBI) still
+     qualify through their J-Pop genre or kana title. */
+  function isJapaneseTrack(t){
+    var genre=String(t.primaryGenreName||t.genre||"");
+    return t.artistCountry==="JP" || t.releaseCountry==="JP" ||
+      !!t.jpRelease || JP_GENRE_RE.test(genre) ||
+      KANA_RE.test(String(t.artistName||"")) ||
+      CJK_RE.test(String(t.artistName||"")) ||
+      KANA_RE.test(String(t.trackName||""));
+  }
+  function japaneseScore(t){
+    var artist=String(t.artistName||""), title=String(t.trackName||""),
+        album=String(t.collectionName||""),
+        genre=String(t.primaryGenreName||t.genre||"");
+    var s=0;
+    if(t.artistCountry==="JP" || t.releaseCountry==="JP" || t.jpRelease)
+      s+=20;
+    if(JP_GENRE_RE.test(genre)) s+=20;
+    else if(KANA_RE.test(genre)) s+=4;
+    if(KANA_RE.test(artist)) s+=8;
+    else if(CJK_RE.test(artist)) s+=6;
+    if(KANA_RE.test(title)) s+=8;
+    else if(CJK_RE.test(title)) s+=3;
+    if(KANA_RE.test(album)) s+=3;
+    return s;
+  }
+  function rankTracks(tracks,query){
+    var tokens=String(query||"").split(/[\s　]+/)
+      .map(normName).filter(Boolean);
+    var qNorm=normName(query);
+    var wantsCover=COVER_RE.test(String(query||""));
+    var wantsLive=LIVE_RE.test(String(query||""));
+    return dedupeTracks(tracks||[]).map(function(t,i){
+      var title=normName(t.trackName), artist=normName(t.artistName);
+      /* Japanese tracks form the first group; inside a group the
+         catalogue's own relevance order (position) plus exact-title
+         match decide, so the original stays above Japanese covers. */
+      var s=japaneseScore(t)+Math.max(0,60-i*6);
+      if(title && (title===qNorm || tokens.indexOf(title)>=0)) s+=80;
+      else if(title && qNorm && title.indexOf(qNorm)===0) s+=35;
+      else if(title && qNorm && title.indexOf(qNorm)>=0) s+=18;
+      if(artist && tokens.indexOf(artist)>=0) s+=50;
+      var hay=String(t.trackName||"")+" "+String(t.artistName||"")+
+        " "+String(t.collectionName||"");
+      if(!wantsCover && COVER_RE.test(hay)) s-=45;
+      if(!wantsLive && LIVE_RE.test(hay)) s-=12;
+      return {t:t,s:s,i:i,jp:isJapaneseTrack(t)?1:0};
+    }).sort(function(a,b){
+        return (b.jp-a.jp) || (b.s-a.s) || (a.i-b.i); })
+      .slice(0,12).map(function(x){ return x.t; });
   }
   function normalizeItunes(d){
     return dedupeTracks(((d&&d.results)||[]).filter(function(t){
       return t && t.trackName && t.kind==="song"; }));
   }
   function itunesUrl(term,country){
+    country=country||"JP";
+    var lang=country==="JP" ? "ja_jp"
+      : country==="TW" ? "zh_tw" : "en_us";
     return "https://itunes.apple.com/search?term="+
       encodeURIComponent(term)+
-      "&media=music&entity=song&limit=10&country="+country;
+      "&media=music&entity=song&limit=25&country="+country+
+      "&lang="+lang;
   }
   function itunesJsonpSearch(term,country){
     return jsonp(itunesUrl(term,country),7000).then(normalizeItunes);
@@ -2500,10 +2572,38 @@
   function itunesFetchSearch(term,country){
     return fetchJson(itunesUrl(term,country),7000).then(normalizeItunes);
   }
+  /* Race JSONP against fetch(): first non-empty answer wins; resolves
+     [] only when a transport answered empty and none found anything,
+     rejects when every transport failed. */
+  function firstNonEmpty(promises){
+    return new Promise(function(resolve,reject){
+      var remaining=promises.length, answered=false, settled=false;
+      if(!remaining){ reject(new Error("no transport")); return; }
+      promises.forEach(function(p){
+        p.then(function(t){
+          if(settled) return;
+          if(t && t.length){ settled=true; resolve(t); return; }
+          answered=true;
+          if(--remaining===0){ settled=true; resolve([]); }
+        },function(){
+          if(settled) return;
+          if(--remaining===0){
+            settled=true;
+            if(answered) resolve([]);
+            else reject(new Error("all transports failed"));
+          }
+        });
+      });
+    });
+  }
+  function itunesSearch(term,country){
+    return firstNonEmpty([itunesJsonpSearch(term,country),
+                          itunesFetchSearch(term,country)]);
+  }
   /* Backup catalogue 1: Deezer public search (JSONP, has artwork). */
   function deezerSearch(term){
     return jsonp("https://api.deezer.com/search?q="+
-      encodeURIComponent(term)+"&limit=10&output=jsonp",6000)
+      encodeURIComponent(term)+"&limit=25&output=jsonp",6000)
     .then(function(d){
       if(!d || d.error) throw new Error("deezer error");
       return dedupeTracks((d.data||[]).map(function(t){
@@ -2518,22 +2618,32 @@
       }));
     });
   }
-  /* Backup catalogue 2: MusicBrainz recording search (CORS-enabled). */
-  function musicBrainzSearch(term){
+  /* Backup catalogue 2: MusicBrainz recording search (CORS-enabled).
+     jpOnly restricts to Japanese releases first, so an English title
+     still finds the Japanese original when Apple is unreachable. */
+  function musicBrainzSearch(term,jpOnly){
+    var q=term;
+    if(jpOnly && !/[\s　]/.test(term))
+      q='recording:"'+String(term).replace(/"/g,"")+'" AND country:JP';
     return fetchJson("https://musicbrainz.org/ws/2/recording/?query="+
-      encodeURIComponent(term)+"&fmt=json&limit=10",7000)
+      encodeURIComponent(q)+"&fmt=json&limit=25",7000)
     .then(function(d){
       var recs=((d&&d.recordings)||[]).slice();
       recs.sort(function(a,b){ return (b.score||0)-(a.score||0); });
       return dedupeTracks(recs.map(function(r){
         if(!r || !r.title) return null;
-        var artist=(r["artist-credit"]||[]).map(function(c){
+        var credits=r["artist-credit"]||[];
+        var artist=credits.map(function(c){
           return (c.name||"")+(c.joinphrase||""); }).join("");
         var rel=(r.releases&&r.releases[0])||{};
         return {trackName:r.title, artistName:artist,
           collectionName:rel.title||"",
           trackTimeMillis:r.length||0, artworkUrl100:"",
-          releaseDate:rel.date||"", kind:"song"};
+          releaseDate:rel.date||"", kind:"song",
+          artistCountry:(credits[0]&&credits[0].artist&&
+            credits[0].artist.country)||"",
+          releaseCountry:rel.country||"",
+          jpRelease:!!jpOnly};
       }));
     });
   }
@@ -2546,35 +2656,46 @@
       return fn().then(function(t){ responded=true; return t; },
         function(){ return null; });
     }
+    function ranked(t){ return rankTracks(t||[],query); }
+    function hasJapanese(t){
+      return (t||[]).some(isJapaneseTrack);
+    }
+    /* Backups merge instead of first-answer-wins: a Western-only list
+       from one catalogue must not hide a Japanese original another
+       catalogue has. */
     function backups(){
+      var pool=[];
       return attempt(function(){ return deezerSearch(query); })
       .then(function(t){
-        if(t && t.length) return t;
-        return attempt(function(){ return musicBrainzSearch(query); });
-      })
-      .then(function(t){
-        if(t && t.length) return t;
-        if(responded) return [];
-        throw new Error("all search sources unreachable");
+        if(t && t.length){ pool=pool.concat(t);
+          if(hasJapanese(pool)) return ranked(pool); }
+        return attempt(function(){
+          return musicBrainzSearch(query,true); })
+        .then(function(t2){
+          if(t2 && t2.length) pool=pool.concat(t2);
+          if(pool.length && hasJapanese(pool)) return ranked(pool);
+          return attempt(function(){
+            return musicBrainzSearch(query,false); })
+          .then(function(t3){
+            if(t3 && t3.length) pool=pool.concat(t3);
+            if(pool.length) return ranked(pool);
+            if(responded) return [];
+            throw new Error("all search sources unreachable");
+          });
+        });
       });
     }
-    return attempt(function(){ return itunesJsonpSearch(query,"JP"); })
+    /* Japan first: JP storefront, lang=ja_jp (see itunesUrl). TW only
+       when JP answered empty; backups when Apple is unreachable. */
+    return attempt(function(){ return itunesSearch(query,"JP"); })
     .then(function(t){
-      if(t && t.length) return t;
-      if(t){ /* JP catalogue answered but empty: try TW, same transport */
-        return attempt(function(){ return itunesJsonpSearch(query,"TW"); })
-        .then(function(t2){ return (t2 && t2.length) ? t2 : backups(); });
+      if(t && t.length) return ranked(t);
+      if(t){
+        return attempt(function(){ return itunesSearch(query,"TW"); })
+        .then(function(t2){
+          return (t2 && t2.length) ? ranked(t2) : backups(); });
       }
-      /* JSONP transport failed entirely: retry Apple once via fetch */
-      return attempt(function(){ return itunesFetchSearch(query,"JP"); })
-      .then(function(t2){
-        if(t2 && t2.length) return t2;
-        if(t2){
-          return attempt(function(){ return itunesFetchSearch(query,"TW"); })
-          .then(function(t3){ return (t3 && t3.length) ? t3 : backups(); });
-        }
-        return backups();
-      });
+      return backups();
     });
   }
   var searchCache={}, searchInFlight="", searchInFlightSeq=0;
@@ -2922,6 +3043,7 @@
     lookupWord:lookupWord,prepareLinks:prepareLinks,
     searchSongs:searchSongs,selectSongMeta:selectSongMeta,
     searchAllSources:searchAllSources,itunesJsonpSearch:itunesJsonpSearch,
+    itunesSearch:itunesSearch,itunesUrl:itunesUrl,rankTracks:rankTracks,
     deezerSearch:deezerSearch,musicBrainzSearch:musicBrainzSearch,
     renderSearchResults:renderSearchResults,
     autoApplyPaste:autoApplyPaste,showWordCard:showWordCard,
