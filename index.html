@@ -2245,7 +2245,12 @@
      Metadata (title / artist / album / duration / artwork) comes from the
      public iTunes Search API, queried live from this device. It returns
      catalogue metadata only -- no lyrics are fetched here; the lyrics
-     links below are prepared for the user to copy from, as before. */
+     links below are prepared for the user to copy from, as before.
+     Transport: JSONP first (a <script> callback, so no CORS preflight /
+     cross-origin read is involved -- plain fetch() to iTunes failed on
+     iPhone Safari / home-screen installs), then fetch() as a second
+     transport, then Deezer (JSONP) and MusicBrainz (fetch) as backup
+     catalogues if Apple is unreachable or rate-limiting this device. */
   var searchSeq=0, searchTimer=null, lastSearchQuery="";
   function openSearch(focus){
     $("searchPanel").scrollIntoView({behavior:"smooth",block:"start"});
@@ -2427,56 +2432,192 @@
     setSearchStatus("找到 "+tracks.length+" 首「"+esc(query)+
       "」，點一首帶入歌名、歌手、專輯與時長，並備好連結。");
   }
-  function itunesSearch(term,country){
-    return fetch("https://itunes.apple.com/search?term="+
-      encodeURIComponent(term)+
-      "&media=music&entity=song&limit=10&country="+country)
-    .then(function(r){
-      if(!r.ok) throw new Error("search "+r.status);
-      return r.json();
-    })
-    .then(function(d){
-      var seen={}, out=[];
-      ((d&&d.results)||[]).forEach(function(t){
-        if(!t || !t.trackName || t.kind!=="song") return;
-        var key=t.trackId||(t.trackName+"|"+t.artistName+"|"+t.collectionName);
-        if(seen[key]) return; seen[key]=1; out.push(t);
-      });
-      return out;
+  /* JSONP: load the API as a <script> with a one-off global callback.
+     Script loads are not subject to CORS, which is what broke fetch()
+     search on iPhone. Always cleans up the script tag and callback. */
+  var jsonpSeq=0;
+  function jsonp(url,timeoutMs){
+    return new Promise(function(resolve,reject){
+      var cbName="__songSearchCb"+(++jsonpSeq)+"_"+Date.now().toString(36);
+      var script=document.createElement("script");
+      var done=false;
+      var timer=setTimeout(function(){
+        finish(new Error("jsonp timeout")); },timeoutMs||7000);
+      function finish(err,data){
+        if(done) return; done=true;
+        clearTimeout(timer);
+        try{ delete window[cbName]; }catch(e){ window[cbName]=undefined; }
+        if(script.parentNode) script.parentNode.removeChild(script);
+        if(err) reject(err); else resolve(data);
+      }
+      window[cbName]=function(data){ finish(null,data); };
+      script.async=true;
+      script.onerror=function(){ finish(new Error("jsonp load failed")); };
+      script.src=url+(url.indexOf("?")>=0?"&":"?")+"callback="+cbName;
+      (document.head||document.documentElement).appendChild(script);
     });
   }
+  function fetchJson(url,timeoutMs){
+    if(!window.fetch) return Promise.reject(new Error("no fetch"));
+    var opts={headers:{"Accept":"application/json"}};
+    var timer=null;
+    if(window.AbortController){
+      var ctl=new AbortController(); opts.signal=ctl.signal;
+      timer=setTimeout(function(){ try{ctl.abort();}catch(e){} },
+        timeoutMs||7000);
+    }
+    return fetch(url,opts).then(function(r){
+      if(timer) clearTimeout(timer);
+      if(!r.ok) throw new Error("search "+r.status);
+      return r.json();
+    },function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function dedupeTracks(tracks){
+    var seen={}, out=[];
+    tracks.forEach(function(t){
+      if(!t || !t.trackName) return;
+      var key=normName(t.trackName)+"|"+normName(t.artistName)+"|"+
+        normName(t.collectionName);
+      if(seen[key]) return; seen[key]=1; out.push(t);
+    });
+    return out;
+  }
+  function normalizeItunes(d){
+    return dedupeTracks(((d&&d.results)||[]).filter(function(t){
+      return t && t.trackName && t.kind==="song"; }));
+  }
+  function itunesUrl(term,country){
+    return "https://itunes.apple.com/search?term="+
+      encodeURIComponent(term)+
+      "&media=music&entity=song&limit=10&country="+country;
+  }
+  function itunesJsonpSearch(term,country){
+    return jsonp(itunesUrl(term,country),7000).then(normalizeItunes);
+  }
+  function itunesFetchSearch(term,country){
+    return fetchJson(itunesUrl(term,country),7000).then(normalizeItunes);
+  }
+  /* Backup catalogue 1: Deezer public search (JSONP, has artwork). */
+  function deezerSearch(term){
+    return jsonp("https://api.deezer.com/search?q="+
+      encodeURIComponent(term)+"&limit=10&output=jsonp",6000)
+    .then(function(d){
+      if(!d || d.error) throw new Error("deezer error");
+      return dedupeTracks((d.data||[]).map(function(t){
+        if(!t || !t.title) return null;
+        return {trackName:t.title,
+          artistName:(t.artist&&t.artist.name)||"",
+          collectionName:(t.album&&t.album.title)||"",
+          trackTimeMillis:t.duration?t.duration*1000:0,
+          artworkUrl100:(t.album&&(t.album.cover_medium||
+            t.album.cover))||"",
+          releaseDate:"", kind:"song"};
+      }));
+    });
+  }
+  /* Backup catalogue 2: MusicBrainz recording search (CORS-enabled). */
+  function musicBrainzSearch(term){
+    return fetchJson("https://musicbrainz.org/ws/2/recording/?query="+
+      encodeURIComponent(term)+"&fmt=json&limit=10",7000)
+    .then(function(d){
+      var recs=((d&&d.recordings)||[]).slice();
+      recs.sort(function(a,b){ return (b.score||0)-(a.score||0); });
+      return dedupeTracks(recs.map(function(r){
+        if(!r || !r.title) return null;
+        var artist=(r["artist-credit"]||[]).map(function(c){
+          return (c.name||"")+(c.joinphrase||""); }).join("");
+        var rel=(r.releases&&r.releases[0])||{};
+        return {trackName:r.title, artistName:artist,
+          collectionName:rel.title||"",
+          trackTimeMillis:r.length||0, artworkUrl100:"",
+          releaseDate:rel.date||"", kind:"song"};
+      }));
+    });
+  }
+  /* Try sources in order; resolves [] only when at least one source
+     answered with no matches, rejects when every source was unreachable
+     so the UI can tell "not found" apart from "cannot connect". */
+  function searchAllSources(query){
+    var responded=false;
+    function attempt(fn){
+      return fn().then(function(t){ responded=true; return t; },
+        function(){ return null; });
+    }
+    function backups(){
+      return attempt(function(){ return deezerSearch(query); })
+      .then(function(t){
+        if(t && t.length) return t;
+        return attempt(function(){ return musicBrainzSearch(query); });
+      })
+      .then(function(t){
+        if(t && t.length) return t;
+        if(responded) return [];
+        throw new Error("all search sources unreachable");
+      });
+    }
+    return attempt(function(){ return itunesJsonpSearch(query,"JP"); })
+    .then(function(t){
+      if(t && t.length) return t;
+      if(t){ /* JP catalogue answered but empty: try TW, same transport */
+        return attempt(function(){ return itunesJsonpSearch(query,"TW"); })
+        .then(function(t2){ return (t2 && t2.length) ? t2 : backups(); });
+      }
+      /* JSONP transport failed entirely: retry Apple once via fetch */
+      return attempt(function(){ return itunesFetchSearch(query,"JP"); })
+      .then(function(t2){
+        if(t2 && t2.length) return t2;
+        if(t2){
+          return attempt(function(){ return itunesFetchSearch(query,"TW"); })
+          .then(function(t3){ return (t3 && t3.length) ? t3 : backups(); });
+        }
+        return backups();
+      });
+    });
+  }
+  var searchCache={}, searchInFlight="", searchInFlightSeq=0;
   function searchSongs(rawQuery){
     var query=String(rawQuery||"").trim();
     if(!query){
       setSearchStatus("先輸入歌名（可加歌手），例：夜に駆ける YOASOBI。");
       $("songSearchInput").focus(); return;
     }
+    if(query===searchInFlight) return; /* same search already running */
+    var cacheKey=query.toLowerCase();
+    if(searchCache[cacheKey]){
+      searchSeq++; lastSearchQuery=query;
+      renderSearchResults(searchCache[cacheKey],query);
+      return;
+    }
     var seq=++searchSeq;
     lastSearchQuery=query;
+    searchInFlight=query; searchInFlightSeq=seq;
     var btn=$("songSearchBtn");
     btn.textContent="搜尋中…"; btn.setAttribute("aria-busy","true");
     setSearchStatus("搜尋「"+esc(query)+"」中…");
-    function finish(){ if(seq===searchSeq){
-      btn.textContent="搜尋"; btn.removeAttribute("aria-busy"); } }
-    itunesSearch(query,"JP")
+    function finish(){
+      if(searchInFlightSeq===seq) searchInFlight="";
+      if(seq===searchSeq){
+        btn.textContent="搜尋"; btn.removeAttribute("aria-busy"); } }
+    searchAllSources(query)
     .then(function(tracks){
-      if(seq!==searchSeq) return null;
-      if(tracks.length) return tracks;
-      return itunesSearch(query,"TW"); /* non-JP catalogue fallback */
-    })
-    .then(function(tracks){
-      if(seq!==searchSeq || tracks===null) return;
       finish();
-      if(tracks.length){ renderSearchResults(tracks,query); return; }
+      if(seq!==searchSeq) return;
+      if(tracks.length){
+        searchCache[cacheKey]=tracks;
+        renderSearchResults(tracks,query); return;
+      }
       $("searchResults").innerHTML="";
       setSearchStatus("找不到「"+esc(query)+
         "」。換個寫法試試（日文原名＋歌手最準），或",query);
     })
     .catch(function(){
-      if(seq!==searchSeq) return;
       finish();
-      setSearchStatus("搜尋連不上（網路或搜尋服務暫時問題），"+
-        "可以再按一次「搜尋」，或",query);
+      if(seq!==searchSeq) return;
+      setSearchStatus("搜尋連不上（主來源與備援來源都連不上，"+
+        "可能是網路或搜尋服務暫時問題），可以再按一次「搜尋」，或",query);
     });
   }
   $("songSearchBtn").addEventListener("click",function(){
@@ -2484,21 +2625,34 @@
     searchSongs($("songSearchInput").value);
   });
   $("songSearchInput").addEventListener("keydown",function(e){
-    if(e.key==="Enter"){
+    if(e.key==="Enter" && !e.isComposing){
       e.preventDefault(); clearTimeout(searchTimer);
       searchSongs($("songSearchInput").value);
     }
   });
-  $("songSearchInput").addEventListener("input",function(){
+  /* Don't fire a search for every half-composed kana while typing with a
+     Japanese IME -- it wastes the catalogue's rate limit. Search once the
+     composition is committed. */
+  var searchComposing=false;
+  $("songSearchInput").addEventListener("compositionstart",function(){
+    searchComposing=true; clearTimeout(searchTimer);
+  });
+  $("songSearchInput").addEventListener("compositionend",function(){
+    searchComposing=false;
+    $("songSearchInput").dispatchEvent(new Event("input"));
+  });
+  $("songSearchInput").addEventListener("input",function(e){
     syncSearchClear();
     clearTimeout(searchTimer);
+    if(searchComposing || (e && e.isComposing)) return;
     var q=$("songSearchInput").value.trim();
     if(q.length<2) return;
     if(q===lastSearchQuery) return;
-    searchTimer=setTimeout(function(){ searchSongs(q); },450);
+    searchTimer=setTimeout(function(){ searchSongs(q); },550);
   });
   $("searchClearBtn").addEventListener("click",function(){
     searchSeq++; clearTimeout(searchTimer); lastSearchQuery="";
+    searchInFlight="";
     $("songSearchInput").value=""; syncSearchClear();
     $("searchResults").innerHTML=""; setSearchStatus("");
     $("songSearchBtn").textContent="搜尋";
@@ -2767,6 +2921,8 @@
     fallbackTokenize:fallbackTokenize,computeJlpt:computeJlpt,
     lookupWord:lookupWord,prepareLinks:prepareLinks,
     searchSongs:searchSongs,selectSongMeta:selectSongMeta,
+    searchAllSources:searchAllSources,itunesJsonpSearch:itunesJsonpSearch,
+    deezerSearch:deezerSearch,musicBrainzSearch:musicBrainzSearch,
     renderSearchResults:renderSearchResults,
     autoApplyPaste:autoApplyPaste,showWordCard:showWordCard,
     getFlashcards:function(){ return flashcards; },
